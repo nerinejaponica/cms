@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment files (keep the example)
+.env*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Tooling caches
+*.tsbuildinfo
+.eslintcache
+
+# Claude Code
+CLAUDE.md
+.claude/
