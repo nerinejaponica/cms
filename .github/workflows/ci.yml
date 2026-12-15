@@ -1,0 +1,65 @@
+name: Nerine Japonica CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# LEAST PRIVILEGE: JOBS ONLY READ THE REPO
+permissions:
+  contents: read
+
+# CANCEL OLDER RUN OF THE SAME BRANCH WHEN A NEW PUSH ARRIVES
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, format, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # SKIP LIFECYCLE SCRIPTS OF DEPENDENCIES (SUPPLY CHAIN RISK)
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  security:
+    name: Security guardrails
+    runs-on: ubuntu-latest
+    steps:
+      # FULL HISTORY SO GITLEAKS SCANS EVERY COMMIT
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # KNOWN VULNERABILITIES IN DEPENDENCIES
+      - run: npm ci --ignore-scripts
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+      # SECRETS COMMITTED BY ACCIDENT, SCANS THE WHOLE GIT HISTORY
+      # USE THE OPEN SOURCE BINARY, THE gitleaks-action NEEDS A PAID LICENSE FOR ORGANIZATIONS
+      - name: gitleaks
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --verbose
