@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -9,6 +11,7 @@ export default defineConfig(({ mode }) => {
     // Sub-path the CMS is served from (Caddy); must start and end with a slash
     base: env.VITE_BASE_PATH || '/',
     plugins: [react()],
+    resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
     server: {
       port: 5173,
       proxy: {
