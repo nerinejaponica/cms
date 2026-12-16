@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import App from '../src/app'
+import App from '@/app'
 
 test('renders the CMS heading', () => {
   render(<App />)
