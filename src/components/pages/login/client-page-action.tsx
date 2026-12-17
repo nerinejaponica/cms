@@ -1,0 +1,78 @@
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+
+import { ApiErrorCode } from '@/common/constants/api-error-code'
+import { LoginField } from '@/common/constants/field/login'
+import { RoutePath } from '@/common/constants/route-path'
+import { SessionStatus } from '@/common/constants/session-status'
+import { ApiError } from '@/common/models/api-error'
+import { useSession } from '@/components/atoms/session-provider/action'
+import { login } from '@/data/auth/auth-api'
+import { toErrorMessage } from '@/utils/error-message'
+import { toFieldErrors } from '@/utils/field-errors'
+
+export function useLoginClientPageAction() {
+  const navigate = useNavigate()
+  const { status, signIn } = useSession()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (status === SessionStatus.AUTHENTICATED) navigate(RoutePath.HOME, { replace: true })
+  }, [status, navigate])
+
+  const onEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setEmail(event.currentTarget.value)
+    setEmailError('')
+  }
+
+  const onPasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setPassword(event.currentTarget.value)
+    setPasswordError('')
+  }
+
+  const showError = (error: unknown) => {
+    const isValidation = error instanceof ApiError && error.code === ApiErrorCode.VALIDATION_FAILED
+    if (!isValidation) {
+      setMessage(toErrorMessage(error))
+      return
+    }
+
+    const fieldErrors = toFieldErrors(error.details)
+    setEmailError(fieldErrors[LoginField.EMAIL] ?? '')
+    setPasswordError(fieldErrors[LoginField.PASSWORD] ?? '')
+  }
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setLoading(true)
+    setMessage('')
+    setEmailError('')
+    setPasswordError('')
+
+    try {
+      const session = await login({ email, password })
+      signIn(session.admin)
+    } catch (error) {
+      showError(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return {
+    email,
+    password,
+    emailError,
+    passwordError,
+    message,
+    loading,
+    onEmailChange,
+    onPasswordChange,
+    onSubmit,
+  }
+}

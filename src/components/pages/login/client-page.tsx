@@ -1,0 +1,25 @@
+import LoginContent from '@/components/templates/login-content'
+
+import { useLoginClientPageAction } from './client-page-action'
+
+export default function LoginClientPage() {
+  const action = useLoginClientPageAction()
+
+  return (
+    <LoginContent
+      onSubmit={action.onSubmit}
+      message={action.message}
+      loading={action.loading}
+      emailFieldProps={{
+        value: action.email,
+        onChange: action.onEmailChange,
+        message: action.emailError,
+      }}
+      passwordFieldProps={{
+        value: action.password,
+        onChange: action.onPasswordChange,
+        message: action.passwordError,
+      }}
+    />
+  )
+}
