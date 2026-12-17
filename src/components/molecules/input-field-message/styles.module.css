@@ -1,0 +1,28 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  color: var(--label-color, inherit);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.message {
+  margin: 0;
+  color: var(--message-color, #b91c1c);
+  font-size: 0.8125rem;
+}
+
+.label[data-hidden='true'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
