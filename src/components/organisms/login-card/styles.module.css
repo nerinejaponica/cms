@@ -1,0 +1,77 @@
+.card {
+  --label-color: #fff;
+  --message-color: #fecaca;
+  --field-border: rgb(255 255 255 / 0.2);
+  --field-border-hover: rgb(255 255 255 / 0.4);
+  --field-border-focus: rgb(255 255 255 / 0.7);
+  --field-border-invalid: #fecaca;
+  --field-background: rgb(255 255 255 / 0.15);
+  --field-background-focus: rgb(255 255 255 / 0.2);
+  --field-color: #fff;
+  --field-ring: rgb(255 255 255 / 0.3);
+  --field-placeholder: rgb(255 255 255 / 0.7);
+  --toggle-color: rgb(255 255 255 / 0.8);
+  --toggle-color-hover: #fff;
+  --button-background: rgb(255 255 255 / 0.9);
+  --button-background-hover: #fff;
+  --button-color: #1f2742;
+  --button-ring: #fff;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .card {
+    background: rgb(31 39 66 / 0.75);
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 1rem;
+}
+
+.message {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(254 202 202 / 0.4);
+  border-radius: 0.5rem;
+  background: rgb(127 29 29 / 0.35);
+  color: #fecaca;
+  font-size: 0.875rem;
+}
