@@ -1,7 +1,21 @@
+import { Navigate, Route, Routes } from 'react-router'
+
+import { RoutePath } from '@/common/constants/route-path'
+import SessionProvider from '@/components/atoms/session-provider'
+import HomeClientPage from '@/components/pages/home/client-page'
+import LoginClientPage from '@/components/pages/login/client-page'
+import ProtectedLayout from '@/components/templates/protected-layout'
+
 export default function App() {
   return (
-    <main>
-      <h1>Nerine Japonica CMS</h1>
-    </main>
+    <SessionProvider>
+      <Routes>
+        <Route path={RoutePath.LOGIN} element={<LoginClientPage />} />
+        <Route element={<ProtectedLayout />}>
+          <Route path={RoutePath.HOME} element={<HomeClientPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to={RoutePath.HOME} replace />} />
+      </Routes>
+    </SessionProvider>
   )
 }

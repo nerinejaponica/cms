@@ -1,8 +1,222 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+
+import { ApiErrorCode } from '@/common/constants/api-error-code'
+import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { HomeLabel } from '@/common/constants/label/home'
+import { LoginLabel } from '@/common/constants/label/login'
+import { Message } from '@/common/constants/message'
 import App from '@/app'
+import {
+  mockEmail,
+  mockHomePath,
+  mockInvalidCredentialsMessage,
+  mockLoginKey,
+  mockLoginPath,
+  mockLoginRequestMessage,
+  mockLogoutKey,
+  mockMeKey,
+  mockNotLoggedInMessage,
+  mockPassword,
+  mockRequiredMessage,
+  mockSession,
+  mockTooManyMessage,
+  mockUnknownPath,
+} from '@tests/__fixtures__'
 
-test('renders the CMS heading', () => {
-  render(<App />)
+type Handler = () => Response
 
-  expect(screen.getByRole('heading', { name: 'Nerine Japonica CMS' })).toBeInTheDocument()
+function jsonResponse(body: unknown, status: number = HttpStatusCode.OK) {
+  return new Response(JSON.stringify(body), { status })
+}
+
+function errorResponse(
+  status: number,
+  code: string,
+  message: string,
+  details?: Record<string, string>,
+) {
+  return jsonResponse({ error: { code, message, details } }, status)
+}
+
+function notFound() {
+  return new Response(null, { status: 404 })
+}
+
+function mockApi(routes: Record<string, Handler>) {
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    const handler = routes[`${init?.method ?? 'GET'} ${String(input)}`] ?? notFound
+    return handler()
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function notLoggedIn() {
+  return errorResponse(
+    HttpStatusCode.UNAUTHORIZED,
+    ApiErrorCode.UNAUTHORIZED,
+    mockNotLoggedInMessage,
+  )
+}
+
+function renderApp(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+async function submitLogin(email: string, password: string) {
+  if (email !== '') await userEvent.type(screen.getByLabelText(LoginLabel.EMAIL), email)
+  if (password !== '') await userEvent.type(screen.getByLabelText(LoginLabel.PASSWORD), password)
+  await userEvent.click(screen.getByRole('button', { name: LoginLabel.SUBMIT }))
+}
+
+test('shows the session check first, then redirects a guest to the login form', async () => {
+  mockApi({ [mockMeKey]: notLoggedIn })
+
+  renderApp(mockHomePath)
+
+  expect(screen.getByRole('status')).toHaveTextContent(Message.SESSION_CHECKING)
+  expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
+})
+
+test('redirects an unknown path to the login form for a guest', async () => {
+  mockApi({ [mockMeKey]: notLoggedIn })
+
+  renderApp(mockUnknownPath)
+
+  expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
+})
+
+test('sends an already logged in admin from the login page to home', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+
+  renderApp(mockLoginPath)
+
+  expect(await screen.findByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
+  expect(screen.getByText(`${HomeLabel.SIGNED_IN_AS} ${mockEmail}`)).toBeInTheDocument()
+})
+
+test('logs in with valid credentials and lands on home', async () => {
+  const fetchMock = mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockLoginKey]: () => jsonResponse(mockSession),
+  })
+
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  await submitLogin(mockEmail, mockPassword)
+
+  expect(await screen.findByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
+  const loginCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+  expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({
+    email: mockEmail,
+    password: mockPassword,
+  })
+})
+
+test('shows the invalid credentials message and stays on the form', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockLoginKey]: () =>
+      errorResponse(
+        HttpStatusCode.UNAUTHORIZED,
+        ApiErrorCode.INVALID_CREDENTIALS,
+        mockInvalidCredentialsMessage,
+      ),
+  })
+
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  await submitLogin(mockEmail, mockPassword)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(mockInvalidCredentialsMessage)
+  expect(screen.getByRole('button', { name: LoginLabel.SUBMIT })).toBeEnabled()
+})
+
+test('shows the too many attempts message', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockLoginKey]: () => errorResponse(429, ApiErrorCode.TOO_MANY_ATTEMPTS, mockTooManyMessage),
+  })
+
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  await submitLogin(mockEmail, mockPassword)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(mockTooManyMessage)
+})
+
+test('shows validation errors under the matching fields and clears them on typing', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockLoginKey]: () =>
+      errorResponse(
+        HttpStatusCode.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.VALIDATION_FAILED,
+        mockLoginRequestMessage,
+        { email: mockRequiredMessage, password: mockRequiredMessage },
+      ),
+  })
+
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  await submitLogin('', '')
+
+  expect(await screen.findByLabelText(LoginLabel.EMAIL)).toHaveAccessibleDescription(
+    mockRequiredMessage,
+  )
+  expect(screen.getByLabelText(LoginLabel.PASSWORD)).toHaveAccessibleDescription(
+    mockRequiredMessage,
+  )
+
+  await userEvent.type(screen.getByLabelText(LoginLabel.EMAIL), 'a')
+
+  expect(screen.getByLabelText(LoginLabel.EMAIL)).toHaveAttribute('aria-invalid', 'false')
+  expect(screen.getByLabelText(LoginLabel.PASSWORD)).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('shows the connection message when the server is unreachable', async () => {
+  const fetchMock = mockApi({ [mockMeKey]: notLoggedIn })
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+  await submitLogin(mockEmail, mockPassword)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(Message.FETCH_FAILED)
+})
+
+test('logs out and returns to the login form', async () => {
+  mockApi({
+    [mockMeKey]: () => jsonResponse(mockSession),
+    [mockLogoutKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+
+  renderApp(mockHomePath)
+  await userEvent.click(await screen.findByRole('button', { name: HomeLabel.LOGOUT }))
+
+  expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
+})
+
+test('stays on home and shows the error when logout fails', async () => {
+  mockApi({
+    [mockMeKey]: () => jsonResponse(mockSession),
+    [mockLogoutKey]: () =>
+      errorResponse(
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ApiErrorCode.UNKNOWN_ERROR,
+        Message.UNKNOWN_ERROR,
+      ),
+  })
+
+  renderApp(mockHomePath)
+  await userEvent.click(await screen.findByRole('button', { name: HomeLabel.LOGOUT }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(Message.UNKNOWN_ERROR)
+  expect(screen.getByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
 })
