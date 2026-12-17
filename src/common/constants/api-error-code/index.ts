@@ -2,4 +2,8 @@ export enum ApiErrorCode {
   NETWORK_ERROR = 'network_error',
   INVALID_RESPONSE = 'invalid_response',
   UNKNOWN_ERROR = 'unknown_error',
+  VALIDATION_FAILED = 'validation_failed',
+  INVALID_CREDENTIALS = 'invalid_credentials',
+  TOO_MANY_ATTEMPTS = 'too_many_attempts',
+  UNAUTHORIZED = 'unauthorized',
 }

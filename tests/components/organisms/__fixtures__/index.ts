@@ -1,0 +1,5 @@
+export const mockEmail = 'admin@example.com'
+export const mockPassword = 'secret-password'
+export const mockEmailMessage = 'wajib diisi'
+export const mockPasswordMessage = 'terlalu panjang'
+export const mockFormMessage = 'Email atau password salah.'

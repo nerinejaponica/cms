@@ -1,0 +1,21 @@
+.content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 1rem;
+  background-color: #1f2742;
+  background-image: url('/kent-shimazaki-TI048Vjob6k-unsplash.jpg');
+  background-position: center;
+  background-size: cover;
+}
+
+.content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.6));
+}
