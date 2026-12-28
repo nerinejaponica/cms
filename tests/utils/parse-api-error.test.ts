@@ -1,5 +1,6 @@
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { Message } from '@/common/constants/message'
 import { ApiError } from '@/common/models/api-error'
 import { parseApiError } from '@/utils/parse-api-error'
 import {
@@ -45,7 +46,7 @@ test('leaves details undefined when the API sends none', async () => {
   expect(error.details).toBeUndefined()
 })
 
-test('falls back to the status text when the body is not JSON', async () => {
+test('shows the connection message when a gateway sends a non JSON body', async () => {
   const response = new Response(mockHtmlBody, {
     status: HttpStatusCode.BAD_GATEWAY,
     statusText: mockBadGatewayStatusText,
@@ -56,11 +57,11 @@ test('falls back to the status text when the body is not JSON', async () => {
   expect(error).toMatchObject({
     status: HttpStatusCode.BAD_GATEWAY,
     code: ApiErrorCode.UNKNOWN_ERROR,
-    message: mockBadGatewayStatusText,
+    message: Message.FETCH_FAILED,
   })
 })
 
-test('falls back to a status message when the envelope is malformed', async () => {
+test('shows the connection message when a server error envelope is malformed', async () => {
   const error = await parseApiError(
     jsonResponse(mockMalformedErrorBody, HttpStatusCode.INTERNAL_SERVER_ERROR),
   )
@@ -68,6 +69,14 @@ test('falls back to a status message when the envelope is malformed', async () =
   expect(error).toMatchObject({
     status: HttpStatusCode.INTERNAL_SERVER_ERROR,
     code: ApiErrorCode.UNKNOWN_ERROR,
-    message: `Request failed with status ${HttpStatusCode.INTERNAL_SERVER_ERROR}`,
+    message: Message.FETCH_FAILED,
   })
+})
+
+test('shows the unknown error message for a client error without an envelope', async () => {
+  const error = await parseApiError(
+    new Response(mockHtmlBody, { status: HttpStatusCode.UNAUTHORIZED }),
+  )
+
+  expect(error.message).toBe(Message.UNKNOWN_ERROR)
 })
