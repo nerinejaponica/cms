@@ -2,6 +2,8 @@ import type { FormHTMLAttributes } from 'react'
 
 import logo from '/favicon.svg'
 
+import ToastMessage from '@/components/atoms/toast'
+
 import { getAuthCardAction } from './action'
 import styles from './styles.module.css'
 
@@ -10,6 +12,7 @@ export type AuthCardProps = FormHTMLAttributes<HTMLFormElement> & {
   description: string
   hideHeading?: boolean
   message?: string
+  onMessageClose?: () => void
 }
 
 export default function AuthCard({
@@ -17,10 +20,11 @@ export default function AuthCard({
   description,
   hideHeading = false,
   message = '',
+  onMessageClose,
   children,
   ...props
 }: AuthCardProps) {
-  const { messageProps, headingProps } = getAuthCardAction(message, hideHeading)
+  const { headingProps } = getAuthCardAction(hideHeading)
 
   return (
     <form className={styles.card} noValidate {...props}>
@@ -29,9 +33,7 @@ export default function AuthCard({
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.description}>{description}</p>
       </header>
-      <p className={styles.message} role="alert" {...messageProps}>
-        {message}
-      </p>
+      <ToastMessage message={message} onClose={onMessageClose} />
       {children}
     </form>
   )

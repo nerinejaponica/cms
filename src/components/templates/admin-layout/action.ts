@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Breakpoint } from '@/common/constants/breakpoint'
 import { useSession } from '@/components/atoms/session-provider/action'
@@ -13,6 +13,7 @@ export function useAdminLayoutAction() {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
+  const onMessageClose = useCallback(() => setMessage(''), [])
   const openNav = () => setIsNavOpen(true)
   const closeNav = () => setIsNavOpen(false)
 
@@ -54,7 +55,7 @@ export function useAdminLayoutAction() {
 
   return {
     message,
-    messageProps: { hidden: message === '' },
+    onMessageClose,
     loading,
     onLogout,
     isNavOpen,

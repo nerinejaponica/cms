@@ -8,6 +8,7 @@ import { AccountLabel } from '@/common/constants/label/account'
 import { NavigationLabel } from '@/common/constants/label/navigation'
 import Button from '@/components/atoms/button'
 import Icon from '@/components/atoms/icon'
+import ToastMessage from '@/components/atoms/toast'
 import SidebarNav from '@/components/organisms/sidebar-nav'
 
 import { useAdminLayoutAction } from './action'
@@ -48,9 +49,7 @@ export default function AdminLayout() {
         </p>
         <SidebarNav onNavigate={action.closeNav} />
         <div className={styles.account}>
-          <p role="alert" className={styles.message} {...action.messageProps}>
-            {action.message}
-          </p>
+          <ToastMessage message={action.message} onClose={action.onMessageClose} />
           <Button
             type="button"
             className={styles.logout}

@@ -11,6 +11,7 @@ export default function LoginClientPage() {
       <LoginCard
         onSubmit={action.onSubmit}
         message={action.message}
+        onMessageClose={action.onMessageClose}
         loading={action.loading}
         emailFieldProps={{
           value: action.email,

@@ -18,6 +18,7 @@ export type LoginCardProps = FormHTMLAttributes<HTMLFormElement> & {
   passwordFieldProps?: FieldProps
   loading?: boolean
   message?: string
+  onMessageClose?: () => void
 }
 
 export default function LoginCard({
@@ -25,6 +26,7 @@ export default function LoginCard({
   passwordFieldProps,
   loading = false,
   message = '',
+  onMessageClose,
   ...props
 }: LoginCardProps) {
   const { buttonLabel } = getLoginCardAction(loading)
@@ -34,6 +36,7 @@ export default function LoginCard({
       title={LoginLabel.TITLE}
       description={LoginLabel.DESCRIPTION}
       message={message}
+      onMessageClose={onMessageClose}
       {...props}
     >
       <InputFieldMessage

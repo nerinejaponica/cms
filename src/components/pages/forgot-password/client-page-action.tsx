@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useState, type ChangeEvent, type FormEvent } from 'react'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { ForgotPasswordField } from '@/common/constants/field/forgot-password'
@@ -13,6 +13,8 @@ export function useForgotPasswordClientPageAction() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
+
+  const onMessageClose = useCallback(() => setMessage(''), [])
 
   const onEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.currentTarget.value)
@@ -46,5 +48,5 @@ export function useForgotPasswordClientPageAction() {
     setLoading(false)
   }
 
-  return { email, emailError, message, loading, sent, onEmailChange, onSubmit }
+  return { email, emailError, message, onMessageClose, loading, sent, onEmailChange, onSubmit }
 }

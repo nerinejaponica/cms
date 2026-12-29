@@ -1,6 +1,3 @@
-export function getAuthCardAction(message: string, hideHeading: boolean) {
-  return {
-    messageProps: { hidden: message === '' },
-    headingProps: { hidden: hideHeading },
-  }
+export function getAuthCardAction(hideHeading: boolean) {
+  return { headingProps: { hidden: hideHeading } }
 }

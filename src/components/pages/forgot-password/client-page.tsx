@@ -11,6 +11,7 @@ export default function ForgotPasswordClientPage() {
       <ForgotPasswordCard
         onSubmit={action.onSubmit}
         message={action.message}
+        onMessageClose={action.onMessageClose}
         loading={action.loading}
         sent={action.sent}
         emailFieldProps={{
