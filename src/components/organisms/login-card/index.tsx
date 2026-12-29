@@ -1,19 +1,14 @@
 import type { FormHTMLAttributes } from 'react'
 
-import logo from '/favicon.svg'
-
 import { LoginField } from '@/common/constants/field/login'
 import { LoginLabel } from '@/common/constants/label/login'
+import type { FieldProps } from '@/common/models/field'
 import Button from '@/components/atoms/button'
 import PasswordInput from '@/components/atoms/password-input'
-import InputFieldMessage, {
-  type InputFieldMessageProps,
-} from '@/components/molecules/input-field-message'
+import AuthCard from '@/components/molecules/auth-card'
+import InputFieldMessage from '@/components/molecules/input-field-message'
 
 import { getLoginCardAction } from './action'
-import styles from './styles.module.css'
-
-type FieldProps = Pick<InputFieldMessageProps, 'value' | 'onChange' | 'message'>
 
 export type LoginCardProps = FormHTMLAttributes<HTMLFormElement> & {
   emailFieldProps?: FieldProps
@@ -29,18 +24,15 @@ export default function LoginCard({
   message = '',
   ...props
 }: LoginCardProps) {
-  const { buttonLabel, messageProps } = getLoginCardAction(loading, message)
+  const { buttonLabel } = getLoginCardAction(loading)
 
   return (
-    <form className={styles.card} noValidate {...props}>
-      <header className={styles.header}>
-        <img className={styles.logo} src={logo} alt="" />
-        <h1 className={styles.title}>{LoginLabel.TITLE}</h1>
-        <p className={styles.description}>{LoginLabel.DESCRIPTION}</p>
-      </header>
-      <p className={styles.message} role="alert" {...messageProps}>
-        {message}
-      </p>
+    <AuthCard
+      title={LoginLabel.TITLE}
+      description={LoginLabel.DESCRIPTION}
+      message={message}
+      {...props}
+    >
       <InputFieldMessage
         id={LoginField.EMAIL}
         name={LoginField.EMAIL}
@@ -64,6 +56,6 @@ export default function LoginCard({
       <Button type="submit" loading={loading}>
         {buttonLabel}
       </Button>
-    </form>
+    </AuthCard>
   )
 }
