@@ -7,6 +7,7 @@ import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
 import { SongLabel } from '@/common/constants/label/songs'
+import { LiteratureLabel } from '@/common/constants/label/literature'
 import { Message } from '@/common/constants/message'
 import App from '@/app'
 import {
@@ -22,6 +23,7 @@ import {
   mockPassword,
   mockRequiredMessage,
   mockSession,
+  mockLiteraturePath,
   mockSongPath,
   mockTooManyMessage,
   mockUnknownPath,
@@ -261,4 +263,12 @@ test('shows the empty songs page to a logged in admin', async () => {
   renderApp(mockSongPath)
 
   expect(await screen.findByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
+})
+
+test('shows the empty literature page to a logged in admin', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+
+  renderApp(mockLiteraturePath)
+
+  expect(await screen.findByRole('heading', { name: LiteratureLabel.TITLE })).toBeInTheDocument()
 })
