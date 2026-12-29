@@ -5,4 +5,5 @@ export enum RoutePath {
   LITERATURE = '/literature',
   POSTS = '/posts',
   TAXONOMY = '/taxonomy',
+  SETTINGS = '/settings',
 }

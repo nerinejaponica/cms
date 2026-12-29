@@ -10,6 +10,7 @@ import { SongLabel } from '@/common/constants/label/songs'
 import { LiteratureLabel } from '@/common/constants/label/literature'
 import { PostLabel } from '@/common/constants/label/posts'
 import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
+import { SettingsLabel } from '@/common/constants/label/settings'
 import { Message } from '@/common/constants/message'
 import App from '@/app'
 import {
@@ -25,6 +26,7 @@ import {
   mockPassword,
   mockRequiredMessage,
   mockSession,
+  mockSettingsPath,
   mockTaxonomyPath,
   mockPostPath,
   mockLiteraturePath,
@@ -291,4 +293,12 @@ test('shows the empty taxonomy page to a logged in admin', async () => {
   renderApp(mockTaxonomyPath)
 
   expect(await screen.findByRole('heading', { name: TaxonomyLabel.TITLE })).toBeInTheDocument()
+})
+
+test('shows the empty settings page to a logged in admin', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+
+  renderApp(mockSettingsPath)
+
+  expect(await screen.findByRole('heading', { name: SettingsLabel.TITLE })).toBeInTheDocument()
 })

@@ -8,6 +8,7 @@ import SongClientPage from '@/components/pages/songs/client-page'
 import LiteratureClientPage from '@/components/pages/literature/client-page'
 import PostClientPage from '@/components/pages/posts/client-page'
 import TaxonomyClientPage from '@/components/pages/taxonomy/client-page'
+import SettingsClientPage from '@/components/pages/settings/client-page'
 import ProtectedLayout from '@/components/templates/protected-layout'
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
           <Route path={RoutePath.LITERATURE} element={<LiteratureClientPage />} />
           <Route path={RoutePath.POSTS} element={<PostClientPage />} />
           <Route path={RoutePath.TAXONOMY} element={<TaxonomyClientPage />} />
+          <Route path={RoutePath.SETTINGS} element={<SettingsClientPage />} />
         </Route>
         <Route path="*" element={<Navigate to={RoutePath.HOME} replace />} />
       </Routes>
