@@ -21,12 +21,15 @@ export function useLoginClientPageAction() {
   const [passwordError, setPasswordError] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const passwordReset = location.state?.passwordReset === true
 
   useEffect(() => {
     if (status === SessionStatus.AUTHENTICATED) navigate(RoutePath.HOME, { replace: true })
   }, [status, navigate])
 
   const onMessageClose = useCallback(() => setMessage(''), [])
+
+  const onNoticeClose = useCallback(() => navigate(RoutePath.LOGIN, { replace: true }), [navigate])
 
   const onEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.currentTarget.value)
@@ -54,6 +57,7 @@ export function useLoginClientPageAction() {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (passwordReset) onNoticeClose()
     setLoading(true)
     setMessage('')
     setEmailError('')
@@ -70,7 +74,8 @@ export function useLoginClientPageAction() {
   }
 
   return {
-    passwordReset: location.state?.passwordReset === true,
+    passwordReset,
+    onNoticeClose,
     email,
     password,
     emailError,

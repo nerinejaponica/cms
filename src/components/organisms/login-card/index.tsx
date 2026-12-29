@@ -4,9 +4,11 @@ import { Link } from 'react-router'
 import { LoginField } from '@/common/constants/field/login'
 import { LoginLabel } from '@/common/constants/label/login'
 import { RoutePath } from '@/common/constants/route-path'
+import { ToastVariant } from '@/common/constants/toast'
 import type { FieldProps } from '@/common/models/field'
 import Button from '@/components/atoms/button'
 import PasswordInput from '@/components/atoms/password-input'
+import ToastMessage from '@/components/atoms/toast'
 import AuthCard from '@/components/molecules/auth-card'
 import InputFieldMessage from '@/components/molecules/input-field-message'
 
@@ -20,6 +22,7 @@ export type LoginCardProps = FormHTMLAttributes<HTMLFormElement> & {
   message?: string
   passwordReset?: boolean
   onMessageClose?: () => void
+  onNoticeClose?: () => void
 }
 
 export default function LoginCard({
@@ -29,9 +32,10 @@ export default function LoginCard({
   message = '',
   passwordReset = false,
   onMessageClose,
+  onNoticeClose,
   ...props
 }: LoginCardProps) {
-  const { buttonLabel, noticeProps } = getLoginCardAction(loading, passwordReset)
+  const { buttonLabel, notice } = getLoginCardAction(loading, passwordReset)
 
   return (
     <AuthCard
@@ -41,9 +45,7 @@ export default function LoginCard({
       onMessageClose={onMessageClose}
       {...props}
     >
-      <p className={styles.notice} role="status" {...noticeProps}>
-        {LoginLabel.PASSWORD_RESET}
-      </p>
+      <ToastMessage message={notice} variant={ToastVariant.SUCCESS} onClose={onNoticeClose} />
       <InputFieldMessage
         id={LoginField.EMAIL}
         name={LoginField.EMAIL}

@@ -454,11 +454,15 @@ test('saves the new password and returns to login with a notice', async () => {
   await submitNewPassword(mockNewPassword, mockNewPassword)
 
   expect(await screen.findByRole('status')).toHaveTextContent(LoginLabel.PASSWORD_RESET)
+  const notice = screen.getByRole('status')
   const resetCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
   expect(JSON.parse(String(resetCall?.[1]?.body))).toEqual({
     token: 'reset-token',
     password: mockNewPassword,
   })
+
+  await userEvent.click(screen.getByRole('button', { name: ToastLabel.CLOSE }))
+  expect(notice).not.toBeVisible()
 })
 
 test('does not send the request when the confirmation differs', async () => {

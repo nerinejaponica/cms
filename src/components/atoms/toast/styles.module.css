@@ -11,10 +11,14 @@
   width: min(30rem, calc(100vw - 2rem));
   padding: 1rem 1.25rem;
   border-radius: 0.25rem;
-  background: var(--color-accent-strong);
+  background: var(--toast-background, var(--color-accent-strong));
   color: var(--color-surface);
   box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
   font-size: 0.9375rem;
+}
+
+.toast[data-variant='success'] {
+  --toast-background: var(--color-primary);
 }
 
 .badge {
@@ -26,7 +30,7 @@
   height: 1.75rem;
   border-radius: 50%;
   background: var(--color-surface);
-  color: var(--color-accent-strong);
+  color: var(--toast-background, var(--color-accent-strong));
 }
 
 .badge svg {

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 
-import { Toast } from '@/common/constants/toast'
+import { IconPath } from '@/common/constants/icon-path'
+import { Toast, ToastVariant } from '@/common/constants/toast'
 
-export function useToastAction(message: string, onClose?: () => void) {
+export function useToastAction(message: string, variant: ToastVariant, onClose?: () => void) {
   useEffect(() => {
     if (message === '') return
 
@@ -10,5 +11,12 @@ export function useToastAction(message: string, onClose?: () => void) {
     return () => window.clearTimeout(timer)
   }, [message, onClose])
 
-  return { toastProps: { hidden: message === '' } }
+  let iconPath = IconPath.CLOSE
+  let role = 'alert'
+  if (variant === ToastVariant.SUCCESS) {
+    iconPath = IconPath.CHECK
+    role = 'status'
+  }
+
+  return { iconPath, role, toastProps: { hidden: message === '', 'data-variant': variant } }
 }
