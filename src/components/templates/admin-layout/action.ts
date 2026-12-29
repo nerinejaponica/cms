@@ -47,9 +47,9 @@ export function useAdminLayoutAction() {
       signOut()
     } catch (error) {
       setMessage(toErrorMessage(error))
-    } finally {
-      setLoading(false)
     }
+
+    setLoading(false)
   }
 
   return {

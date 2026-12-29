@@ -61,9 +61,9 @@ export function useLoginClientPageAction() {
       signIn(session.admin)
     } catch (error) {
       showError(error)
-    } finally {
-      setLoading(false)
     }
+
+    setLoading(false)
   }
 
   return {
