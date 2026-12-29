@@ -6,6 +6,7 @@ import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
+import { NavigationLabel } from '@/common/constants/label/navigation'
 import { SongLabel } from '@/common/constants/label/songs'
 import { LiteratureLabel } from '@/common/constants/label/literature'
 import { PostLabel } from '@/common/constants/label/posts'
@@ -301,4 +302,20 @@ test('shows the empty settings page to a logged in admin', async () => {
   renderApp(mockSettingsPath)
 
   expect(await screen.findByRole('heading', { name: SettingsLabel.TITLE })).toBeInTheDocument()
+})
+
+test('moves between modules from the menu and marks the active item', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+  renderApp(mockHomePath)
+
+  await userEvent.click(await screen.findByRole('link', { name: SongLabel.TITLE }))
+
+  expect(screen.getByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: SongLabel.TITLE })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  expect(screen.getByRole('link', { name: NavigationLabel.HOME })).not.toHaveAttribute(
+    'aria-current',
+  )
 })
