@@ -11,6 +11,7 @@ export default function LoginClientPage() {
       <LoginCard
         onSubmit={action.onSubmit}
         passwordReset={action.passwordReset}
+        onNoticeClose={action.onNoticeClose}
         message={action.message}
         onMessageClose={action.onMessageClose}
         loading={action.loading}
