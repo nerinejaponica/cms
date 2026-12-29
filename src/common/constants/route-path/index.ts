@@ -2,4 +2,5 @@ export enum RoutePath {
   HOME = '/',
   LOGIN = '/login',
   SONGS = '/songs',
+  LITERATURE = '/literature',
 }
