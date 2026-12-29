@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useCallback, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
@@ -24,6 +24,8 @@ export function useLoginClientPageAction() {
   useEffect(() => {
     if (status === SessionStatus.AUTHENTICATED) navigate(RoutePath.HOME, { replace: true })
   }, [status, navigate])
+
+  const onMessageClose = useCallback(() => setMessage(''), [])
 
   const onEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.currentTarget.value)
@@ -72,6 +74,7 @@ export function useLoginClientPageAction() {
     emailError,
     passwordError,
     message,
+    onMessageClose,
     loading,
     onEmailChange,
     onPasswordChange,

@@ -15,6 +15,7 @@ import { PostLabel } from '@/common/constants/label/posts'
 import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
 import { SettingsLabel } from '@/common/constants/label/settings'
 import { Message } from '@/common/constants/message'
+import { ToastLabel } from '@/common/constants/label/toast'
 import App from '@/app'
 import {
   mockEmail,
@@ -414,4 +415,19 @@ test('shows the email validation error on the forgot password form', async () =>
   expect(await screen.findByLabelText(ForgotPasswordLabel.EMAIL)).toHaveAccessibleDescription(
     mockRequiredMessage,
   )
+})
+
+test('closes the error toast with its close button', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockLoginKey]: () => errorResponse(429, ApiErrorCode.TOO_MANY_ATTEMPTS, mockTooManyMessage),
+  })
+
+  renderApp(mockLoginPath)
+  await screen.findByRole('heading', { name: LoginLabel.TITLE })
+  await submitLogin(mockEmail, mockPassword)
+  await screen.findByRole('alert')
+  await userEvent.click(screen.getByRole('button', { name: ToastLabel.CLOSE }))
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

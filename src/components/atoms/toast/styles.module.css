@@ -1,0 +1,57 @@
+.toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--color-accent-strong);
+  color: var(--color-surface);
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
+  font-size: 0.9375rem;
+}
+
+.badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+}
+
+.badge svg {
+  stroke-width: 3.5;
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+}
+
+.close {
+  display: flex;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: rgb(246 241 232 / 0.75);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--color-surface);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-surface);
+  outline-offset: 2px;
+}

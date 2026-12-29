@@ -19,6 +19,7 @@ export type ForgotPasswordCardProps = FormHTMLAttributes<HTMLFormElement> & {
   loading?: boolean
   sent?: boolean
   message?: string
+  onMessageClose?: () => void
 }
 
 export default function ForgotPasswordCard({
@@ -26,6 +27,7 @@ export default function ForgotPasswordCard({
   loading = false,
   sent = false,
   message = '',
+  onMessageClose,
   ...props
 }: ForgotPasswordCardProps) {
   const { buttonLabel, fieldsProps, sentProps, backProps } = getForgotPasswordCardAction(
@@ -39,6 +41,7 @@ export default function ForgotPasswordCard({
       description={ForgotPasswordLabel.DESCRIPTION}
       hideHeading={sent}
       message={message}
+      onMessageClose={onMessageClose}
       {...props}
     >
       <div className={styles.fields} {...fieldsProps}>

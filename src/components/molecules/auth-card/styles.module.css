@@ -66,16 +66,6 @@
   font-size: 1rem;
 }
 
-.message {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid rgb(254 202 202 / 0.4);
-  border-radius: 0.5rem;
-  background: rgb(127 29 29 / 0.35);
-  color: #fecaca;
-  font-size: 0.875rem;
-}
-
 .card a {
   align-self: var(--link-align, center);
   color: #fff;
