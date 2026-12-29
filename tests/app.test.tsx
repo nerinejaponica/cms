@@ -8,6 +8,7 @@ import { AccountLabel } from '@/common/constants/label/account'
 import { ForgotPasswordLabel } from '@/common/constants/label/forgot-password'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
+import { ResetPasswordLabel } from '@/common/constants/label/reset-password'
 import { NavigationLabel } from '@/common/constants/label/navigation'
 import { SongLabel } from '@/common/constants/label/songs'
 import { LiteratureLabel } from '@/common/constants/label/literature'
@@ -31,6 +32,11 @@ import {
   mockNotLoggedInMessage,
   mockPassword,
   mockRequiredMessage,
+  mockResetPathWithoutToken,
+  mockResetPath,
+  mockResetKey,
+  mockOtherPassword,
+  mockNewPassword,
   mockSession,
   mockSettingsPath,
   mockTaxonomyPath,
@@ -430,4 +436,63 @@ test('closes the error toast with its close button', async () => {
   await userEvent.click(screen.getByRole('button', { name: ToastLabel.CLOSE }))
 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+async function submitNewPassword(password: string, confirmation: string) {
+  await userEvent.type(await screen.findByLabelText(ResetPasswordLabel.PASSWORD), password)
+  await userEvent.type(screen.getByLabelText(ResetPasswordLabel.CONFIRMATION), confirmation)
+  await userEvent.click(screen.getByRole('button', { name: ResetPasswordLabel.SUBMIT }))
+}
+
+test('saves the new password and returns to login with a notice', async () => {
+  const fetchMock = mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockResetKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+
+  renderApp(mockResetPath)
+  await submitNewPassword(mockNewPassword, mockNewPassword)
+
+  expect(await screen.findByRole('status')).toHaveTextContent(LoginLabel.PASSWORD_RESET)
+  const resetCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+  expect(JSON.parse(String(resetCall?.[1]?.body))).toEqual({
+    token: 'reset-token',
+    password: mockNewPassword,
+  })
+})
+
+test('does not send the request when the confirmation differs', async () => {
+  const fetchMock = mockApi({ [mockMeKey]: notLoggedIn })
+
+  renderApp(mockResetPath)
+  await submitNewPassword(mockNewPassword, mockOtherPassword)
+
+  expect(screen.getByLabelText(ResetPasswordLabel.CONFIRMATION)).toHaveAccessibleDescription(
+    Message.PASSWORD_MISMATCH,
+  )
+  expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0)
+})
+
+test('offers a new link when the reset link is no longer valid', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockResetKey]: () =>
+      errorResponse(400, ApiErrorCode.INVALID_RESET_LINK, Message.RESET_LINK_INVALID),
+  })
+
+  renderApp(mockResetPath)
+  await submitNewPassword(mockNewPassword, mockNewPassword)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(Message.RESET_LINK_INVALID)
+  expect(screen.getByRole('link', { name: ResetPasswordLabel.REQUEST_LINK })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: ResetPasswordLabel.SUBMIT })).not.toBeInTheDocument()
+})
+
+test('treats a reset page without a token as an invalid link', async () => {
+  mockApi({ [mockMeKey]: notLoggedIn })
+
+  renderApp(mockResetPathWithoutToken)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(Message.RESET_LINK_INVALID)
+  expect(screen.getByRole('link', { name: ResetPasswordLabel.REQUEST_LINK })).toBeInTheDocument()
 })
