@@ -331,3 +331,28 @@ test('logs out from a module page', async () => {
 
   expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
 })
+
+test('opens the menu and closes it after choosing a module', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+  renderApp(mockHomePath)
+  const menuButton = await screen.findByRole('button', { name: NavigationLabel.OPEN_MENU })
+
+  await userEvent.click(menuButton)
+  expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+  await userEvent.click(screen.getByRole('link', { name: SongLabel.TITLE }))
+
+  expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('closes the menu with the escape key and returns focus to the menu button', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+  renderApp(mockHomePath)
+  const menuButton = await screen.findByRole('button', { name: NavigationLabel.OPEN_MENU })
+
+  await userEvent.click(menuButton)
+  expect(screen.getByRole('button', { name: NavigationLabel.CLOSE_MENU })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+
+  expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+  expect(menuButton).toHaveFocus()
+})
