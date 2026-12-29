@@ -12,10 +12,10 @@
   --field-placeholder: rgb(255 255 255 / 0.7);
   --toggle-color: rgb(255 255 255 / 0.8);
   --toggle-color-hover: #fff;
-  --button-background: rgb(255 255 255 / 0.9);
-  --button-background-hover: #fff;
-  --button-color: #1f2742;
-  --button-ring: #fff;
+  --button-background: var(--color-primary);
+  --button-background-hover: #2b3b70;
+  --button-color: var(--color-surface);
+  --button-ring: var(--color-highlight);
 
   display: flex;
   flex-direction: column;
