@@ -6,4 +6,6 @@ export enum ApiErrorCode {
   INVALID_CREDENTIALS = 'invalid_credentials',
   TOO_MANY_ATTEMPTS = 'too_many_attempts',
   UNAUTHORIZED = 'unauthorized',
+  MAIL_DISABLED = 'mail_disabled',
+  INVALID_RESET_LINK = 'invalid_reset_link',
 }

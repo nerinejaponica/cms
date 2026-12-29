@@ -1,5 +1,10 @@
 import { ApiPath } from '@/common/constants/api-path'
-import type { LoginRequest, Session } from '@/common/models/admin'
+import type {
+  ForgotPasswordRequest,
+  LoginRequest,
+  ResetPasswordRequest,
+  Session,
+} from '@/common/models/admin'
 import { apiClient } from '@/utils/api-client'
 
 export function login(request: LoginRequest, signal?: AbortSignal) {
@@ -12,4 +17,12 @@ export function logout(signal?: AbortSignal) {
 
 export function getSession(signal?: AbortSignal) {
   return apiClient.get<Session>(ApiPath.AUTH_ME, signal)
+}
+
+export function forgotPassword(request: ForgotPasswordRequest, signal?: AbortSignal) {
+  return apiClient.post<void>(ApiPath.AUTH_FORGOT_PASSWORD, request, signal)
+}
+
+export function resetPassword(request: ResetPasswordRequest, signal?: AbortSignal) {
+  return apiClient.post<void>(ApiPath.AUTH_RESET_PASSWORD, request, signal)
 }
