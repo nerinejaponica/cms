@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { LoginField } from '@/common/constants/field/login'
@@ -13,6 +13,7 @@ import { toFieldErrors } from '@/utils/field-errors'
 
 export function useLoginClientPageAction() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { status, signIn } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -69,6 +70,7 @@ export function useLoginClientPageAction() {
   }
 
   return {
+    passwordReset: location.state?.passwordReset === true,
     email,
     password,
     emailError,

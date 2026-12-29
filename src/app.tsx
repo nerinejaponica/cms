@@ -9,6 +9,7 @@ import SongClientPage from '@/components/pages/songs/client-page'
 import LiteratureClientPage from '@/components/pages/literature/client-page'
 import PostClientPage from '@/components/pages/posts/client-page'
 import TaxonomyClientPage from '@/components/pages/taxonomy/client-page'
+import ResetPasswordClientPage from '@/components/pages/reset-password/client-page'
 import SettingsClientPage from '@/components/pages/settings/client-page'
 import AdminLayout from '@/components/templates/admin-layout'
 import ProtectedLayout from '@/components/templates/protected-layout'
@@ -19,6 +20,7 @@ export default function App() {
       <Routes>
         <Route path={RoutePath.LOGIN} element={<LoginClientPage />} />
         <Route path={RoutePath.FORGOT_PASSWORD} element={<ForgotPasswordClientPage />} />
+        <Route path={RoutePath.RESET_PASSWORD} element={<ResetPasswordClientPage />} />
         <Route element={<ProtectedLayout />}>
           <Route element={<AdminLayout />}>
             <Route path={RoutePath.HOME} element={<HomeClientPage />} />
