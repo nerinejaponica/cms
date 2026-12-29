@@ -1,9 +1,16 @@
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { ApiError } from '@/common/models/api-error'
-import { getSession, login, logout } from '@/data/auth/auth-api'
+import { forgotPassword, getSession, login, logout, resetPassword } from '@/data/auth/auth-api'
 import {
+  mockForgotPasswordRequest,
+  mockForgotPasswordRequestBody,
+  mockForgotPasswordUrl,
   mockInvalidCredentialsMessage,
+  mockInvalidResetLinkMessage,
+  mockResetPasswordRequest,
+  mockResetPasswordRequestBody,
+  mockResetPasswordUrl,
   mockLoginRequest,
   mockLoginRequestBody,
   mockLoginUrl,
@@ -83,4 +90,41 @@ test('getSession rejects with unauthorized when not logged in', async () => {
   expect(error).toBeInstanceOf(ApiError)
   expect((error as ApiError).status).toBe(HttpStatusCode.UNAUTHORIZED)
   expect((error as ApiError).code).toBe(ApiErrorCode.UNAUTHORIZED)
+})
+
+test('forgotPassword posts the email and resolves on 204', async () => {
+  const fetchMock = mockFetch(new Response(null, { status: HttpStatusCode.NO_CONTENT }))
+
+  await expect(forgotPassword(mockForgotPasswordRequest)).resolves.toBeUndefined()
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockForgotPasswordUrl)
+  expect(init?.method).toBe('POST')
+  expect(init?.body).toBe(mockForgotPasswordRequestBody)
+})
+
+test('resetPassword posts the token and password and resolves on 204', async () => {
+  const fetchMock = mockFetch(new Response(null, { status: HttpStatusCode.NO_CONTENT }))
+
+  await expect(resetPassword(mockResetPasswordRequest)).resolves.toBeUndefined()
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockResetPasswordUrl)
+  expect(init?.method).toBe('POST')
+  expect(init?.body).toBe(mockResetPasswordRequestBody)
+})
+
+test('resetPassword rejects with the invalid reset link error', async () => {
+  mockFetch(
+    errorResponse(
+      HttpStatusCode.BAD_REQUEST,
+      ApiErrorCode.INVALID_RESET_LINK,
+      mockInvalidResetLinkMessage,
+    ),
+  )
+
+  const error = await resetPassword(mockResetPasswordRequest).catch((caught: unknown) => caught)
+
+  expect((error as ApiError).code).toBe(ApiErrorCode.INVALID_RESET_LINK)
+  expect((error as ApiError).message).toBe(mockInvalidResetLinkMessage)
 })
