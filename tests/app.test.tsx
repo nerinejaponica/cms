@@ -8,6 +8,7 @@ import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
 import { SongLabel } from '@/common/constants/label/songs'
 import { LiteratureLabel } from '@/common/constants/label/literature'
+import { PostLabel } from '@/common/constants/label/posts'
 import { Message } from '@/common/constants/message'
 import App from '@/app'
 import {
@@ -23,6 +24,7 @@ import {
   mockPassword,
   mockRequiredMessage,
   mockSession,
+  mockPostPath,
   mockLiteraturePath,
   mockSongPath,
   mockTooManyMessage,
@@ -271,4 +273,12 @@ test('shows the empty literature page to a logged in admin', async () => {
   renderApp(mockLiteraturePath)
 
   expect(await screen.findByRole('heading', { name: LiteratureLabel.TITLE })).toBeInTheDocument()
+})
+
+test('shows the empty posts page to a logged in admin', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+
+  renderApp(mockPostPath)
+
+  expect(await screen.findByRole('heading', { name: PostLabel.TITLE })).toBeInTheDocument()
 })
