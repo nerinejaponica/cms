@@ -4,6 +4,7 @@ import { RoutePath } from '@/common/constants/route-path'
 import SessionProvider from '@/components/atoms/session-provider'
 import HomeClientPage from '@/components/pages/home/client-page'
 import LoginClientPage from '@/components/pages/login/client-page'
+import SongClientPage from '@/components/pages/songs/client-page'
 import ProtectedLayout from '@/components/templates/protected-layout'
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
         <Route path={RoutePath.LOGIN} element={<LoginClientPage />} />
         <Route element={<ProtectedLayout />}>
           <Route path={RoutePath.HOME} element={<HomeClientPage />} />
+          <Route path={RoutePath.SONGS} element={<SongClientPage />} />
         </Route>
         <Route path="*" element={<Navigate to={RoutePath.HOME} replace />} />
       </Routes>

@@ -6,6 +6,7 @@ import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
+import { SongLabel } from '@/common/constants/label/songs'
 import { Message } from '@/common/constants/message'
 import App from '@/app'
 import {
@@ -21,6 +22,7 @@ import {
   mockPassword,
   mockRequiredMessage,
   mockSession,
+  mockSongPath,
   mockTooManyMessage,
   mockUnknownPath,
 } from '@tests/__fixtures__'
@@ -251,4 +253,12 @@ test('stays on home and shows the error when logout fails', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent(Message.UNKNOWN_ERROR)
   expect(screen.getByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
+})
+
+test('shows the empty songs page to a logged in admin', async () => {
+  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+
+  renderApp(mockSongPath)
+
+  expect(await screen.findByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
 })
