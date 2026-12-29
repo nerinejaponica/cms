@@ -9,6 +9,7 @@ import LiteratureClientPage from '@/components/pages/literature/client-page'
 import PostClientPage from '@/components/pages/posts/client-page'
 import TaxonomyClientPage from '@/components/pages/taxonomy/client-page'
 import SettingsClientPage from '@/components/pages/settings/client-page'
+import AdminLayout from '@/components/templates/admin-layout'
 import ProtectedLayout from '@/components/templates/protected-layout'
 
 export default function App() {
@@ -17,12 +18,14 @@ export default function App() {
       <Routes>
         <Route path={RoutePath.LOGIN} element={<LoginClientPage />} />
         <Route element={<ProtectedLayout />}>
-          <Route path={RoutePath.HOME} element={<HomeClientPage />} />
-          <Route path={RoutePath.SONGS} element={<SongClientPage />} />
-          <Route path={RoutePath.LITERATURE} element={<LiteratureClientPage />} />
-          <Route path={RoutePath.POSTS} element={<PostClientPage />} />
-          <Route path={RoutePath.TAXONOMY} element={<TaxonomyClientPage />} />
-          <Route path={RoutePath.SETTINGS} element={<SettingsClientPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path={RoutePath.HOME} element={<HomeClientPage />} />
+            <Route path={RoutePath.SONGS} element={<SongClientPage />} />
+            <Route path={RoutePath.LITERATURE} element={<LiteratureClientPage />} />
+            <Route path={RoutePath.POSTS} element={<PostClientPage />} />
+            <Route path={RoutePath.TAXONOMY} element={<TaxonomyClientPage />} />
+            <Route path={RoutePath.SETTINGS} element={<SettingsClientPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to={RoutePath.HOME} replace />} />
       </Routes>

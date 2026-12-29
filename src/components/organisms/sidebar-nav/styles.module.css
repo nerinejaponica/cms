@@ -1,0 +1,39 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  color: rgb(255 255 255 / 0.8);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.link[aria-current='page'] {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
