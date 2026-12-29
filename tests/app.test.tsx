@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { AccountLabel } from '@/common/constants/label/account'
+import { ForgotPasswordLabel } from '@/common/constants/label/forgot-password'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
 import { NavigationLabel } from '@/common/constants/label/navigation'
@@ -17,12 +18,14 @@ import { Message } from '@/common/constants/message'
 import App from '@/app'
 import {
   mockEmail,
+  mockForgotKey,
   mockHomePath,
   mockInvalidCredentialsMessage,
   mockLoginKey,
   mockLoginPath,
   mockLoginRequestMessage,
   mockLogoutKey,
+  mockMailDisabledMessage,
   mockMeKey,
   mockNotLoggedInMessage,
   mockPassword,
@@ -355,4 +358,60 @@ test('closes the menu with the escape key and returns focus to the menu button',
 
   expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   expect(menuButton).toHaveFocus()
+})
+
+async function openForgotPassword() {
+  renderApp(mockLoginPath)
+  await userEvent.click(await screen.findByRole('link', { name: LoginLabel.FORGOT_PASSWORD }))
+}
+
+async function submitForgotPassword(email: string) {
+  await userEvent.type(screen.getByLabelText(ForgotPasswordLabel.EMAIL), email)
+  await userEvent.click(screen.getByRole('button', { name: ForgotPasswordLabel.SUBMIT }))
+}
+
+test('sends a reset link and shows the neutral confirmation', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockForgotKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+
+  await openForgotPassword()
+  await submitForgotPassword(mockEmail)
+
+  expect(await screen.findByRole('status')).toHaveTextContent(ForgotPasswordLabel.SENT)
+  expect(screen.queryByRole('button', { name: ForgotPasswordLabel.SUBMIT })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: ForgotPasswordLabel.TITLE })).not.toBeInTheDocument()
+})
+
+test('shows the server message when email sending is disabled', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockForgotKey]: () => errorResponse(503, ApiErrorCode.MAIL_DISABLED, mockMailDisabledMessage),
+  })
+
+  await openForgotPassword()
+  await submitForgotPassword(mockEmail)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(mockMailDisabledMessage)
+})
+
+test('shows the email validation error on the forgot password form', async () => {
+  mockApi({
+    [mockMeKey]: notLoggedIn,
+    [mockForgotKey]: () =>
+      errorResponse(
+        HttpStatusCode.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.VALIDATION_FAILED,
+        mockLoginRequestMessage,
+        { email: mockRequiredMessage },
+      ),
+  })
+
+  await openForgotPassword()
+  await userEvent.click(screen.getByRole('button', { name: ForgotPasswordLabel.SUBMIT }))
+
+  expect(await screen.findByLabelText(ForgotPasswordLabel.EMAIL)).toHaveAccessibleDescription(
+    mockRequiredMessage,
+  )
 })
