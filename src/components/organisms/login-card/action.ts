@@ -4,5 +4,5 @@ export function getLoginCardAction(loading: boolean, message: string) {
   let buttonLabel = LoginLabel.SUBMIT
   if (loading) buttonLabel = LoginLabel.SUBMIT_LOADING
 
-  return { buttonLabel, hasMessage: message !== '' }
+  return { buttonLabel, messageProps: { hidden: message === '' } }
 }

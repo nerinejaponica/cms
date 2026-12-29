@@ -29,7 +29,7 @@ export default function LoginCard({
   message = '',
   ...props
 }: LoginCardProps) {
-  const { buttonLabel, hasMessage } = getLoginCardAction(loading, message)
+  const { buttonLabel, messageProps } = getLoginCardAction(loading, message)
 
   return (
     <form className={styles.card} noValidate {...props}>
@@ -38,11 +38,9 @@ export default function LoginCard({
         <h1 className={styles.title}>{LoginLabel.TITLE}</h1>
         <p className={styles.description}>{LoginLabel.DESCRIPTION}</p>
       </header>
-      {hasMessage && (
-        <p className={styles.message} role="alert">
-          {message}
-        </p>
-      )}
+      <p className={styles.message} role="alert" {...messageProps}>
+        {message}
+      </p>
       <InputFieldMessage
         id={LoginField.EMAIL}
         name={LoginField.EMAIL}

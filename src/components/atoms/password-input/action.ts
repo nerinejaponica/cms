@@ -14,5 +14,12 @@ export function usePasswordInputAction() {
     toggleLabel = PasswordInputLabel.HIDE
   }
 
-  return { visible, type, toggleLabel, toggleVisibility }
+  return {
+    visible,
+    type,
+    toggleLabel,
+    toggleVisibility,
+    hideIconProps: { hidden: !visible },
+    showIconProps: { hidden: visible },
+  }
 }
