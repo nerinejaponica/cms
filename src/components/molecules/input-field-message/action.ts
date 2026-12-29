@@ -4,5 +4,5 @@ export function getInputFieldMessageAction(id: string, message: string) {
   let describedBy: string | undefined
   if (hasMessage) describedBy = messageId
 
-  return { messageId, hasMessage, describedBy }
+  return { hasMessage, describedBy, messageProps: { id: messageId, hidden: !hasMessage } }
 }

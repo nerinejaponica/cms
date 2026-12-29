@@ -21,7 +21,7 @@ export default function InputFieldMessage({
   control: Control = Input,
   ...props
 }: InputFieldMessageProps) {
-  const { messageId, hasMessage, describedBy } = getInputFieldMessageAction(id, message)
+  const { hasMessage, describedBy, messageProps } = getInputFieldMessageAction(id, message)
 
   return (
     <div className={styles.field}>
@@ -29,11 +29,9 @@ export default function InputFieldMessage({
         {label}
       </label>
       <Control id={id} invalid={hasMessage} aria-describedby={describedBy} {...props} />
-      {hasMessage && (
-        <p className={styles.message} id={messageId} role="alert">
-          {message}
-        </p>
-      )}
+      <p className={styles.message} role="alert" {...messageProps}>
+        {message}
+      </p>
     </div>
   )
 }

@@ -42,7 +42,8 @@ function EyeOffIcon() {
 }
 
 export default function PasswordInput(props: PasswordInputProps) {
-  const { visible, type, toggleLabel, toggleVisibility } = usePasswordInputAction()
+  const { visible, type, toggleLabel, toggleVisibility, hideIconProps, showIconProps } =
+    usePasswordInputAction()
 
   return (
     <div className={styles.root}>
@@ -54,8 +55,12 @@ export default function PasswordInput(props: PasswordInputProps) {
         aria-pressed={visible}
         onClick={toggleVisibility}
       >
-        {visible && <EyeOffIcon />}
-        {!visible && <EyeIcon />}
+        <span {...hideIconProps}>
+          <EyeOffIcon />
+        </span>
+        <span {...showIconProps}>
+          <EyeIcon />
+        </span>
       </button>
     </div>
   )
