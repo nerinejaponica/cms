@@ -4,8 +4,8 @@ import { useSession } from '@/components/atoms/session-provider/action'
 import { logout } from '@/data/auth/auth-api'
 import { toErrorMessage } from '@/utils/error-message'
 
-export function useHomeClientPageAction() {
-  const { admin, signOut } = useSession()
+export function useAdminLayoutAction() {
+  const { signOut } = useSession()
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -23,5 +23,5 @@ export function useHomeClientPageAction() {
     }
   }
 
-  return { admin, message, hasMessage: message !== '', loading, onLogout }
+  return { message, hasMessage: message !== '', loading, onLogout }
 }

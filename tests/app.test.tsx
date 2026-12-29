@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { AccountLabel } from '@/common/constants/label/account'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
 import { NavigationLabel } from '@/common/constants/label/navigation'
@@ -109,7 +110,6 @@ test('sends an already logged in admin from the login page to home', async () =>
   renderApp(mockLoginPath)
 
   expect(await screen.findByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
-  expect(screen.getByText(`${HomeLabel.SIGNED_IN_AS} ${mockEmail}`)).toBeInTheDocument()
 })
 
 test('logs in with valid credentials and lands on home', async () => {
@@ -241,7 +241,7 @@ test('logs out and returns to the login form', async () => {
   })
 
   renderApp(mockHomePath)
-  await userEvent.click(await screen.findByRole('button', { name: HomeLabel.LOGOUT }))
+  await userEvent.click(await screen.findByRole('button', { name: AccountLabel.LOGOUT }))
 
   expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
 })
@@ -258,7 +258,7 @@ test('stays on home and shows the error when logout fails', async () => {
   })
 
   renderApp(mockHomePath)
-  await userEvent.click(await screen.findByRole('button', { name: HomeLabel.LOGOUT }))
+  await userEvent.click(await screen.findByRole('button', { name: AccountLabel.LOGOUT }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent(Message.UNKNOWN_ERROR)
   expect(screen.getByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
@@ -318,4 +318,16 @@ test('moves between modules from the menu and marks the active item', async () =
   expect(screen.getByRole('link', { name: NavigationLabel.HOME })).not.toHaveAttribute(
     'aria-current',
   )
+})
+
+test('logs out from a module page', async () => {
+  mockApi({
+    [mockMeKey]: () => jsonResponse(mockSession),
+    [mockLogoutKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+
+  renderApp(mockSongPath)
+  await userEvent.click(await screen.findByRole('button', { name: AccountLabel.LOGOUT }))
+
+  expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
 })
