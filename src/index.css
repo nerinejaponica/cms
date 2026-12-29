@@ -3,6 +3,13 @@
 :root {
   font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   line-height: 1.5;
+  color: #1d2440;
+
+  --color-primary: #1d2a55;
+  --color-accent: #b9363c;
+  --color-accent-strong: #96282f;
+  --color-highlight: #e0a94f;
+  --color-surface: #f6f1e8;
 }
 
 [hidden] {
