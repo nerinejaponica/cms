@@ -69,7 +69,7 @@ export default function ResetPasswordCard({
           {buttonLabel}
         </Button>
       </div>
-      <Link to={RoutePath.FORGOT_PASSWORD} {...requestLinkProps}>
+      <Link to={RoutePath.FORGOT_PASSWORD} data-variant="button" {...requestLinkProps}>
         {ResetPasswordLabel.REQUEST_LINK}
       </Link>
       <Link to={RoutePath.LOGIN}>{ResetPasswordLabel.BACK}</Link>

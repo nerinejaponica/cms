@@ -76,3 +76,22 @@
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
+
+.card a[data-variant='button'] {
+  --link-align: stretch;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  border-radius: 0.375rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.card a[data-variant='button']:hover {
+  background: #2b3b70;
+}

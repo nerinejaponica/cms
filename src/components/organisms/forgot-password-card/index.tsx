@@ -67,7 +67,7 @@ export default function ForgotPasswordCard({
           {ForgotPasswordLabel.SENT}
         </p>
       </div>
-      <Link className={styles.back} to={RoutePath.LOGIN} {...backProps}>
+      <Link to={RoutePath.LOGIN} {...backProps}>
         {ForgotPasswordLabel.BACK}
       </Link>
     </AuthCard>
