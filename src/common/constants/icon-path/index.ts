@@ -1,4 +1,5 @@
 export enum IconPath {
+  CHECK = 'M5 12.5 10 17.5 19 7',
   MENU = 'M4 7h16M4 12h16M4 17h16',
   CLOSE = 'M6 6l12 12M18 6 6 18',
   HOME = 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6',

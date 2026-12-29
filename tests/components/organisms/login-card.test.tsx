@@ -1,4 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render as renderView } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import type { ReactElement } from 'react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { LoginLabel } from '@/common/constants/label/login'
@@ -11,6 +14,10 @@ import {
   mockPassword,
   mockPasswordMessage,
 } from '@tests/components/organisms/__fixtures__'
+
+function render(view: ReactElement) {
+  return renderView(view, { wrapper: MemoryRouter })
+}
 
 test('renders the title, both fields and the submit button', () => {
   render(<LoginCard />)

@@ -1,7 +1,9 @@
 import type { FormHTMLAttributes } from 'react'
+import { Link } from 'react-router'
 
 import { LoginField } from '@/common/constants/field/login'
 import { LoginLabel } from '@/common/constants/label/login'
+import { RoutePath } from '@/common/constants/route-path'
 import type { FieldProps } from '@/common/models/field'
 import Button from '@/components/atoms/button'
 import PasswordInput from '@/components/atoms/password-input'
@@ -9,6 +11,7 @@ import AuthCard from '@/components/molecules/auth-card'
 import InputFieldMessage from '@/components/molecules/input-field-message'
 
 import { getLoginCardAction } from './action'
+import styles from './styles.module.css'
 
 export type LoginCardProps = FormHTMLAttributes<HTMLFormElement> & {
   emailFieldProps?: FieldProps
@@ -53,6 +56,9 @@ export default function LoginCard({
         control={PasswordInput}
         {...passwordFieldProps}
       />
+      <Link className={styles.forgot} to={RoutePath.FORGOT_PASSWORD}>
+        {LoginLabel.FORGOT_PASSWORD}
+      </Link>
       <Button type="submit" loading={loading}>
         {buttonLabel}
       </Button>

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 
 import { RoutePath } from '@/common/constants/route-path'
 import SessionProvider from '@/components/atoms/session-provider'
+import ForgotPasswordClientPage from '@/components/pages/forgot-password/client-page'
 import HomeClientPage from '@/components/pages/home/client-page'
 import LoginClientPage from '@/components/pages/login/client-page'
 import SongClientPage from '@/components/pages/songs/client-page'
@@ -17,6 +18,7 @@ export default function App() {
     <SessionProvider>
       <Routes>
         <Route path={RoutePath.LOGIN} element={<LoginClientPage />} />
+        <Route path={RoutePath.FORGOT_PASSWORD} element={<ForgotPasswordClientPage />} />
         <Route element={<ProtectedLayout />}>
           <Route element={<AdminLayout />}>
             <Route path={RoutePath.HOME} element={<HomeClientPage />} />
