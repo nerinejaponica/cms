@@ -1,0 +1,67 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.info,
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.hint,
+.message {
+  margin: 0;
+}
+
+.hint {
+  color: #6b7790;
+  font-size: 0.75rem;
+}
+
+.hint:empty {
+  display: none;
+}
+
+.message {
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .info {
+    grid-column: span 4;
+    padding-top: 0.75rem;
+  }
+
+  .control {
+    grid-column: span 8;
+  }
+}
+
+@media (min-width: 64rem) {
+  .info {
+    grid-column: span 3;
+  }
+
+  .control {
+    grid-column: span 9;
+  }
+}

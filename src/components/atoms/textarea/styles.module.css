@@ -1,0 +1,27 @@
+.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #c7c7cc;
+  border-radius: 0.5rem;
+  background: #f9fafb;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  min-height: 9rem;
+  padding: 0.75rem;
+  resize: vertical;
+}
+
+.textarea:hover {
+  border-color: #aeb4c2;
+}
+
+.textarea:focus-visible {
+  border-color: var(--color-primary);
+  background: #fff;
+  outline: 3px solid rgb(29 42 85 / 0.25);
+}
+
+.textarea[aria-invalid='true'] {
+  border-color: #b91c1c;
+}

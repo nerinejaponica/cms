@@ -1,0 +1,41 @@
+.title {
+  width: 8rem;
+  height: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.box {
+  border: 1px solid rgb(29 36 64 / 0.14);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.row + .row {
+  border-top: 1px solid rgb(29 36 64 / 0.1);
+}
+
+.label {
+  width: 6rem;
+  height: 1rem;
+}
+
+.input {
+  height: 3rem;
+}
+
+@media (min-width: 48rem) {
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+  }
+}
