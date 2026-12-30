@@ -22,6 +22,7 @@ export function useSongClientPageAction() {
   const [moreMessage, setMoreMessage] = useState('')
   const [moreFailed, setMoreFailed] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
+  const [deleting, setDeleting] = useState<Song | null>(null)
   const moreRequest = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -105,6 +106,10 @@ export function useSongClientPageAction() {
 
   const onMoreMessageClose = useCallback(() => setMoreMessage(''), [])
 
+  const onDeleteClose = () => setDeleting(null)
+
+  const onDeleted = (id: number) => setSongs((current) => current.filter((song) => song.id !== id))
+
   const onStatusChange = (nextStatus?: SongStatus) => {
     if (nextStatus === status) return
 
@@ -137,6 +142,10 @@ export function useSongClientPageAction() {
     songs,
     status,
     onStatusChange,
+    deleting,
+    onDelete: setDeleting,
+    onDeleteClose,
+    onDeleted,
     moreRef,
     onRetryMore: loadMore,
     moreMessage,
@@ -145,7 +154,7 @@ export function useSongClientPageAction() {
     retryProps: { hidden: !moreFailed },
     loadingProps: { hidden: !loading },
     emptyProps: {
-      hidden: loading || songs.length > 0,
+      hidden: loading || songs.length > 0 || nextCursor !== null,
       title,
       description,
       titleRole,

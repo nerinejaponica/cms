@@ -29,3 +29,8 @@ export const mockNextSongPage = {
   data: [{ id: 0, slug: 'kaibutsu', title_ja: '怪物', status: 'draft', published_at: null }],
   next_cursor: null,
 }
+export const mockDeleteDraftKey = 'DELETE /api/admin/songs/1'
+export const mockDeleteDraftName = 'Hapus 群青'
+export const mockDeletePublishedName = 'Hapus 夜に駆ける'
+export const mockPublishedSongMessage =
+  'Lagu masih published. Ubah ke draft dulu sebelum menghapus.'

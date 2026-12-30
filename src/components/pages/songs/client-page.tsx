@@ -2,6 +2,7 @@ import { SongLabel } from '@/common/constants/label/songs'
 import Button from '@/components/atoms/button'
 import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
+import SongDeleteDialog from '@/components/organisms/song-delete-dialog'
 import SongList from '@/components/organisms/song-list'
 
 import { useSongClientPageAction } from './client-page-action'
@@ -21,6 +22,7 @@ export default function SongClientPage() {
             songs={action.songs}
             status={action.status}
             onStatusChange={action.onStatusChange}
+            onDelete={action.onDelete}
           />
           <p role="status" className={styles.state} {...action.loadingProps}>
             {SongLabel.LOADING}
@@ -42,6 +44,11 @@ export default function SongClientPage() {
         </div>
         <ToastMessage message={action.moreMessage} onClose={action.onMoreMessageClose} />
       </section>
+      <SongDeleteDialog
+        song={action.deleting}
+        onClose={action.onDeleteClose}
+        onDeleted={action.onDeleted}
+      />
     </main>
   )
 }

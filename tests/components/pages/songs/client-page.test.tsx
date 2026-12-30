@@ -9,6 +9,9 @@ import { SongLabel } from '@/common/constants/label/songs'
 import { SongStatus } from '@/common/constants/song-status'
 import App from '@/app'
 import {
+  mockDeleteDraftKey,
+  mockDeleteDraftName,
+  mockDeletePublishedName,
   mockDraftSongsKey,
   mockDraftTitle,
   mockEmptySongPage,
@@ -19,6 +22,7 @@ import {
   mockNotLoggedInMessage,
   mockOlderTitle,
   mockPublishedDate,
+  mockPublishedSongMessage,
   mockPublishedTitle,
   mockServerMessage,
   mockSession,
@@ -149,4 +153,56 @@ test('stops loading after a failure until the button is clicked', async () => {
   await userEvent.click(retry)
 
   expect(await screen.findByText(mockOlderTitle)).toBeInTheDocument()
+})
+
+async function confirmDraftDelete() {
+  await userEvent.click(await screen.findByRole('button', { name: mockDeleteDraftName }))
+  const dialog = screen.getByRole('dialog', { name: SongLabel.DELETE_TITLE })
+  await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.DELETE }))
+}
+
+test('offers to delete draft songs only', async () => {
+  mockApi(() => jsonResponse(mockSongPage))
+
+  renderSongs()
+
+  expect(await screen.findByRole('button', { name: mockDeleteDraftName })).toBeVisible()
+  expect(screen.queryByRole('button', { name: mockDeletePublishedName })).not.toBeInTheDocument()
+})
+
+test('removes a draft song after the delete is confirmed', async () => {
+  mockApi(() => jsonResponse(mockSongPage), {
+    [mockDeleteDraftKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+  renderSongs()
+
+  await confirmDraftDelete()
+
+  expect(await screen.findByText(SongLabel.DELETED)).toBeVisible()
+  expect(screen.queryByRole('button', { name: mockDeleteDraftName })).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('keeps the song when the delete is cancelled', async () => {
+  mockApi(() => jsonResponse(mockSongPage))
+  renderSongs()
+
+  await userEvent.click(await screen.findByRole('button', { name: mockDeleteDraftName }))
+  await userEvent.click(screen.getByRole('button', { name: SongLabel.CANCEL }))
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByText(mockDraftTitle)).toBeInTheDocument()
+})
+
+test('reports why a song could not be deleted', async () => {
+  mockApi(() => jsonResponse(mockSongPage), {
+    [mockDeleteDraftKey]: () =>
+      errorResponse(HttpStatusCode.CONFLICT, ApiErrorCode.UNKNOWN_ERROR, mockPublishedSongMessage),
+  })
+  renderSongs()
+
+  await confirmDraftDelete()
+
+  expect(await screen.findByText(mockPublishedSongMessage)).toBeVisible()
+  expect(screen.getByRole('button', { name: mockDeleteDraftName })).toBeInTheDocument()
 })

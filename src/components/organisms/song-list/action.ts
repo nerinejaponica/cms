@@ -13,7 +13,7 @@ function toPublishedText(publishedAt: string | null) {
   return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(publishedAt))
 }
 
-export function getSongListAction(songs: Song[]) {
+export function getSongListAction(songs: Song[], onDelete: (song: Song) => void) {
   return {
     rows: songs.map((song) => ({
       id: song.id,
@@ -22,6 +22,11 @@ export function getSongListAction(songs: Song[]) {
       status: song.status,
       statusLabel: statusLabels[song.status],
       publishedText: toPublishedText(song.published_at),
+      deleteProps: {
+        hidden: song.status !== SongStatus.DRAFT,
+        'aria-label': `${SongLabel.DELETE} ${song.title_ja}`,
+        onClick: () => onDelete(song),
+      },
     })),
   }
 }

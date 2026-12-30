@@ -21,3 +21,10 @@ class VisibleIntersectionObserver {
 
 globalThis.IntersectionObserver =
   VisibleIntersectionObserver as unknown as typeof IntersectionObserver
+
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false
+}
