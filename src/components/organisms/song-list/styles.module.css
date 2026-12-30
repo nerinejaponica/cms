@@ -1,0 +1,115 @@
+.wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 44rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+.table th {
+  background: #1f4d3a;
+  color: var(--color-surface);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table th:nth-child(3) {
+  width: 13rem;
+}
+
+.table th:nth-child(4) {
+  width: 12rem;
+}
+
+.table tbody tr {
+  transition: background-color 0.15s;
+}
+
+.table tbody tr + tr {
+  border-top: 1px solid rgb(29 36 64 / 0.1);
+}
+
+.table tbody tr:hover {
+  background: #f3f4f9;
+}
+
+.title,
+.slug {
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.slug,
+td.date {
+  color: #6b7790;
+  font-size: 0.875rem;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5rem;
+  height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: #edf1f6;
+  color: #525d75;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.status[data-status='published'] {
+  background: #e6f4ea;
+  color: #176b37;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .table {
+    min-width: 0;
+  }
+
+  .table th.slug,
+  .table td.slug {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .table {
+    min-width: 0;
+  }
+
+  .table th.slug,
+  .table td.slug,
+  .table th.date,
+  .table td.date {
+    display: none;
+  }
+
+  .table th:nth-child(3) {
+    width: 9rem;
+  }
+
+  .status {
+    min-width: 0;
+  }
+}

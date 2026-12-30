@@ -1,0 +1,54 @@
+import { SongLabel } from '@/common/constants/label/songs'
+import type { SongStatus } from '@/common/constants/song-status'
+import type { Song } from '@/common/models/song'
+import SongStatusFilter from '@/components/molecules/song-status-filter'
+
+import { getSongListAction } from './action'
+import styles from './styles.module.css'
+
+export type SongListProps = {
+  songs: Song[]
+  status?: SongStatus
+  onStatusChange: (status?: SongStatus) => void
+}
+
+export default function SongList({ songs, status, onStatusChange }: SongListProps) {
+  const { rows } = getSongListAction(songs)
+
+  return (
+    <div className={styles.wrapper}>
+      <table className={styles.table} aria-label={SongLabel.TITLE}>
+        <thead>
+          <tr>
+            <th scope="col">{SongLabel.COLUMN_TITLE}</th>
+            <th scope="col" className={styles.slug}>
+              {SongLabel.COLUMN_SLUG}
+            </th>
+            <th scope="col" aria-label={SongLabel.COLUMN_STATUS}>
+              <SongStatusFilter value={status} onChange={onStatusChange} />
+            </th>
+            <th scope="col" className={styles.date}>
+              {SongLabel.COLUMN_PUBLISHED_AT}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className={styles.title} lang="ja">
+                {row.title}
+              </td>
+              <td className={styles.slug}>{row.slug}</td>
+              <td>
+                <span className={styles.status} data-status={row.status}>
+                  {row.statusLabel}
+                </span>
+              </td>
+              <td className={styles.date}>{row.publishedText}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
