@@ -1,4 +1,9 @@
+import { Link } from 'react-router'
+
+import marker from '@/assets/marker.svg'
 import { SongLabel } from '@/common/constants/label/songs'
+import { RoutePath } from '@/common/constants/route-path'
+import { ToastVariant } from '@/common/constants/toast'
 import Button from '@/components/atoms/button'
 import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
@@ -16,7 +21,13 @@ export default function SongClientPage() {
       <section className={styles.panel}>
         <header className={styles.heading}>
           <h1>{SongLabel.TITLE}</h1>
+          <img className={styles.marker} src={marker} alt="" />
         </header>
+        <div className={styles.toolbar}>
+          <Link className={styles.add} to={RoutePath.SONG_CREATE}>
+            {SongLabel.ADD}
+          </Link>
+        </div>
         <div className={styles.body}>
           <SongList
             songs={action.songs}
@@ -45,6 +56,11 @@ export default function SongClientPage() {
         </div>
         <ToastMessage message={action.moreMessage} onClose={action.onMoreMessageClose} />
       </section>
+      <ToastMessage
+        message={action.notice}
+        variant={ToastVariant.SUCCESS}
+        onClose={action.onNoticeClose}
+      />
       <SongDeleteDialog
         song={action.deleting}
         onClose={action.onDeleteClose}

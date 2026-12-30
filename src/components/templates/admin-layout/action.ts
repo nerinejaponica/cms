@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 
 import { Breakpoint } from '@/common/constants/breakpoint'
 import { useSession } from '@/components/atoms/session-provider/action'
@@ -7,6 +8,7 @@ import { toErrorMessage } from '@/utils/error-message'
 
 export function useAdminLayoutAction() {
   const { signOut } = useSession()
+  const { pathname } = useLocation()
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [isNavOpen, setIsNavOpen] = useState(false)
@@ -54,6 +56,7 @@ export function useAdminLayoutAction() {
   }
 
   return {
+    pageKey: pathname,
     message,
     onMessageClose,
     loading,

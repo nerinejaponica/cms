@@ -1,8 +1,11 @@
+import { Link } from 'react-router'
+
 import { IconPath } from '@/common/constants/icon-path'
 import { SongLabel } from '@/common/constants/label/songs'
 import type { SongStatus } from '@/common/constants/song-status'
 import type { Song } from '@/common/models/song'
 import Icon from '@/components/atoms/icon'
+import Skeleton from '@/components/atoms/skeleton'
 import SongStatusFilter from '@/components/molecules/song-status-filter'
 
 import { getSongListAction } from './action'
@@ -57,9 +60,19 @@ export default function SongList({
               </td>
               <td className={styles.date}>{row.publishedText}</td>
               <td>
-                <button type="button" className={styles.delete} {...row.deleteProps}>
-                  <Icon path={IconPath.TRASH} />
+                <button type="button" className={styles.trigger} {...row.triggerProps}>
+                  <Icon path={IconPath.MORE} />
                 </button>
+                <div id={row.menuId} popover="auto" className={styles.menu} {...row.menuProps}>
+                  <Link className={styles.item} {...row.editProps}>
+                    <Icon path={IconPath.PENCIL} />
+                    {SongLabel.EDIT}
+                  </Link>
+                  <button type="button" className={styles.delete} {...row.deleteProps}>
+                    <Icon path={IconPath.TRASH} />
+                    {SongLabel.DELETE}
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -68,19 +81,19 @@ export default function SongList({
           {skeletonRows.map((row) => (
             <tr key={row}>
               <td>
-                <span className={styles.skeleton} />
+                <Skeleton className={styles.line} />
               </td>
               <td className={styles.slug}>
-                <span className={styles.skeleton} />
+                <Skeleton className={styles.line} />
               </td>
               <td>
-                <span className={`${styles.skeleton} ${styles.badge}`} />
+                <Skeleton className={styles.badge} />
               </td>
               <td className={styles.date}>
-                <span className={styles.skeleton} />
+                <Skeleton className={styles.line} />
               </td>
               <td>
-                <span className={`${styles.skeleton} ${styles.square}`} />
+                <Skeleton className={styles.square} />
               </td>
             </tr>
           ))}

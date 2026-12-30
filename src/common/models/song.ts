@@ -38,3 +38,18 @@ export type SongDetail = SongInput & {
   id: number
   published_at: string | null
 }
+
+export type SongFormValues = {
+  title_ja: string
+  title_romaji: string
+  title_id: string
+  slug: string
+  year: string
+  album: string
+  lyricist: string
+  composer: string
+  description: string
+  status: SongStatus
+}
+
+export type SongKeptValues = Pick<SongInput, 'cover_url' | 'media_links'>

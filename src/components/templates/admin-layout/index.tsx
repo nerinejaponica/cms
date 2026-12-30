@@ -64,7 +64,7 @@ export default function AdminLayout() {
         <img className={styles.illustration} src={spiderLily} alt="" />
       </aside>
       <div className={styles.panel} inert={action.isNavOpen}>
-        <Outlet />
+        <Outlet key={action.pageKey} />
       </div>
     </div>
   )

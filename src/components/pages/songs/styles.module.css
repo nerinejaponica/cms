@@ -16,6 +16,35 @@
   color: var(--color-accent-strong);
 }
 
+.marker {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
+  width: 6rem;
+  pointer-events: none;
+}
+
+.heading {
+  position: relative;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgb(29 36 64 / 0.14);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.add {
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.375rem;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .body {
   overflow: hidden;
   border: 1px solid rgb(29 36 64 / 0.14);
@@ -50,5 +79,11 @@
 @media (max-width: 47.99rem) {
   .content {
     padding: 1.25rem;
+  }
+
+  .marker {
+    right: 0;
+    bottom: 0.375rem;
+    width: 4.25rem;
   }
 }
