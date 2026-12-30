@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { SongLabel } from '@/common/constants/label/songs'
@@ -15,7 +15,6 @@ export function useSongClientPageAction() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<SongStatus>()
 
   useEffect(() => {
@@ -46,41 +45,36 @@ export function useSongClientPageAction() {
     void loadSongs()
 
     return () => controller.abort()
-  }, [attempt, status, signOut])
-
-  const onMessageClose = useCallback(() => setMessage(''), [])
-
-  const startLoading = () => {
-    setLoading(true)
-    setFailed(false)
-    setMessage('')
-  }
+  }, [status, signOut])
 
   const onStatusChange = (nextStatus?: SongStatus) => {
     if (nextStatus === status) return
 
-    startLoading()
+    setLoading(true)
+    setFailed(false)
+    setMessage('')
     setSongs([])
     setStatus(nextStatus)
   }
 
-  const onRetry = () => {
-    startLoading()
-    setAttempt((current) => current + 1)
+  let title: string = SongLabel.EMPTY
+  let description = SongLabel.EMPTY_DESCRIPTION
+  let titleRole: string | undefined
+  if (status !== undefined) {
+    title = SongLabel.EMPTY_FILTERED
+    description = SongLabel.EMPTY_FILTERED_DESCRIPTION
   }
-
-  let emptyText = SongLabel.EMPTY
-  if (status !== undefined) emptyText = SongLabel.EMPTY_FILTERED
+  if (failed) {
+    title = message
+    description = SongLabel.FAILED_DESCRIPTION
+    titleRole = 'alert'
+  }
 
   return {
     songs,
     status,
     onStatusChange,
-    emptyText,
-    message,
-    onMessageClose,
     loadingProps: { hidden: !loading },
-    emptyProps: { hidden: loading || failed || songs.length > 0 },
-    retryProps: { hidden: !failed, onClick: onRetry },
+    emptyProps: { hidden: loading || songs.length > 0, title, description, titleRole },
   }
 }

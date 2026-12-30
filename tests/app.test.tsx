@@ -8,7 +8,6 @@ import { AccountLabel } from '@/common/constants/label/account'
 import { ForgotPasswordLabel } from '@/common/constants/label/forgot-password'
 import { HomeLabel } from '@/common/constants/label/home'
 import { LoginLabel } from '@/common/constants/label/login'
-import { SessionLabel } from '@/common/constants/label/session'
 import { ResetPasswordLabel } from '@/common/constants/label/reset-password'
 import { NavigationLabel } from '@/common/constants/label/navigation'
 import { SongLabel } from '@/common/constants/label/songs'
@@ -109,23 +108,20 @@ test('shows the session check first, then redirects a guest to the login form', 
   expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
 })
 
-test('keeps the admin away from the login form while the server is unreachable', async () => {
-  const responses = [
+test('keeps the layout with an empty state while the server is unreachable', async () => {
+  const unavailable = () =>
     errorResponse(
       HttpStatusCode.INTERNAL_SERVER_ERROR,
       ApiErrorCode.UNKNOWN_ERROR,
       Message.FETCH_FAILED,
-    ),
-    jsonResponse(mockSession),
-  ]
-  mockApi({ [mockMeKey]: () => responses.shift() as Response })
+    )
+  mockApi({ [mockMeKey]: unavailable, [mockSongsKey]: unavailable })
 
-  renderApp(mockHomePath)
+  renderApp(mockSongPath)
+
   expect(await screen.findByRole('alert')).toHaveTextContent(Message.FETCH_FAILED)
+  expect(screen.getByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: LoginLabel.TITLE })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: SessionLabel.RETRY }))
-
-  expect(await screen.findByRole('heading', { name: HomeLabel.TITLE })).toBeInTheDocument()
 })
 
 test('redirects an unknown path to the login form for a guest', async () => {

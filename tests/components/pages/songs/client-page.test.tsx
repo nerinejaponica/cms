@@ -88,23 +88,19 @@ test('filters the songs by status and goes back to all', async () => {
   expect(await screen.findByText(mockPublishedTitle)).toBeInTheDocument()
 })
 
-test('shows the error and loads again on retry', async () => {
-  const responses = [
+test('shows the error in the empty state when the list cannot be loaded', async () => {
+  mockApi(() =>
     errorResponse(
       HttpStatusCode.INTERNAL_SERVER_ERROR,
       ApiErrorCode.UNKNOWN_ERROR,
       mockServerMessage,
     ),
-    jsonResponse(mockSongPage),
-  ]
-  mockApi(() => responses.shift() as Response)
+  )
 
   renderSongs()
-  expect(await screen.findByRole('alert')).toHaveTextContent(mockServerMessage)
-  await userEvent.click(screen.getByRole('button', { name: SongLabel.RETRY }))
 
-  expect(await screen.findByText(mockPublishedTitle)).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: SongLabel.RETRY })).not.toBeInTheDocument()
+  expect(await screen.findByRole('alert')).toHaveTextContent(mockServerMessage)
+  expect(screen.getByText(SongLabel.FAILED_DESCRIPTION)).toBeVisible()
 })
 
 test('returns to the login form when the session has expired', async () => {

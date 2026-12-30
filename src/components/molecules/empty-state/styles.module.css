@@ -1,0 +1,55 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.frame {
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(1px 0 0 var(--color-primary)) drop-shadow(-1px 0 0 var(--color-primary))
+    drop-shadow(0 1px 0 var(--color-primary)) drop-shadow(0 -1px 0 var(--color-primary));
+  rotate: -3deg;
+}
+
+.stamp {
+  box-sizing: border-box;
+  width: 10.5rem;
+  height: 13.125rem;
+  padding: 0.4375rem;
+  background: #fff;
+  mask:
+    radial-gradient(50% 50%, #0000 60%, #000 64%) -0.4375rem -0.4375rem / 0.875rem 0.875rem round,
+    linear-gradient(#000 0 0) content-box;
+}
+
+.picture {
+  box-sizing: border-box;
+  height: calc(100% - 0.875rem);
+  margin: 0.4375rem;
+  padding: 0.75rem;
+  background: var(--color-surface);
+}
+
+.illustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.description {
+  color: #6b7790;
+  font-size: 0.875rem;
+}
