@@ -1,3 +1,5 @@
+import { SongStatus } from '@/common/constants/song-status'
+
 export const mockSongPage = {
   data: [
     {
@@ -17,3 +19,19 @@ export const mockSongId = 2
 export const mockSongUrl = '/api/admin/songs/2'
 export const mockPublishedMessage = 'Lagu masih published. Ubah ke draft dulu sebelum menghapus.'
 export const mockSongsDraftUrl = '/api/admin/songs?status=draft'
+export const mockSongInput = {
+  slug: 'yoru-ni-kakeru',
+  title_ja: '夜に駆ける',
+  title_romaji: 'Yoru ni Kakeru',
+  title_id: null,
+  cover_url: null,
+  year: 2019,
+  album: null,
+  description: null,
+  lyricist: 'Ayase',
+  composer: 'Ayase',
+  media_links: {},
+  status: SongStatus.DRAFT,
+}
+export const mockSongDetail = { ...mockSongInput, id: 2, published_at: null }
+export const mockSlugTakenMessage = 'Slug sudah dipakai lagu lain.'
