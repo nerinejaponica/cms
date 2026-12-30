@@ -37,9 +37,14 @@
   min-width: 10rem;
 }
 
-.state {
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  padding: 1.25rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 47.99rem) {

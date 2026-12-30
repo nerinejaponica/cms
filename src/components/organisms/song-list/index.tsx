@@ -11,12 +11,19 @@ import styles from './styles.module.css'
 export type SongListProps = {
   songs: Song[]
   status?: SongStatus
+  loading: boolean
   onStatusChange: (status?: SongStatus) => void
   onDelete: (song: Song) => void
 }
 
-export default function SongList({ songs, status, onStatusChange, onDelete }: SongListProps) {
-  const { rows } = getSongListAction(songs, onDelete)
+export default function SongList({
+  songs,
+  status,
+  loading,
+  onStatusChange,
+  onDelete,
+}: SongListProps) {
+  const { rows, skeletonRows, skeletonProps } = getSongListAction(songs, loading, onDelete)
 
   return (
     <div className={styles.wrapper}>
@@ -53,6 +60,27 @@ export default function SongList({ songs, status, onStatusChange, onDelete }: So
                 <button type="button" className={styles.delete} {...row.deleteProps}>
                   <Icon path={IconPath.TRASH} />
                 </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tbody aria-hidden="true" {...skeletonProps}>
+          {skeletonRows.map((row) => (
+            <tr key={row}>
+              <td>
+                <span className={styles.skeleton} />
+              </td>
+              <td className={styles.slug}>
+                <span className={styles.skeleton} />
+              </td>
+              <td>
+                <span className={`${styles.skeleton} ${styles.badge}`} />
+              </td>
+              <td className={styles.date}>
+                <span className={styles.skeleton} />
+              </td>
+              <td>
+                <span className={`${styles.skeleton} ${styles.square}`} />
               </td>
             </tr>
           ))}

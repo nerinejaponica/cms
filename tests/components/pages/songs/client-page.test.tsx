@@ -206,3 +206,27 @@ test('reports why a song could not be deleted', async () => {
   expect(await screen.findByText(mockPublishedSongMessage)).toBeVisible()
   expect(screen.getByRole('button', { name: mockDeleteDraftName })).toBeInTheDocument()
 })
+
+function findSkeleton() {
+  return screen
+    .getByRole('table', { name: SongLabel.TITLE })
+    .querySelector('tbody[aria-hidden="true"]')
+}
+
+test('shows skeleton rows while the songs are loading', async () => {
+  mockApi(() => new Response(new ReadableStream()))
+
+  renderSongs()
+
+  await screen.findByRole('table', { name: SongLabel.TITLE })
+  expect(findSkeleton()).toBeVisible()
+})
+
+test('hides the skeleton rows after the songs are loaded', async () => {
+  mockApi(() => jsonResponse(mockSongPage))
+
+  renderSongs()
+
+  await screen.findByText(mockPublishedTitle)
+  await waitFor(() => expect(findSkeleton()).not.toBeVisible())
+})
