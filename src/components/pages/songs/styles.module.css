@@ -28,13 +28,6 @@
   padding: 1.25rem;
 }
 
-.body .retry {
-  --button-background: var(--color-primary);
-
-  width: auto;
-  margin: 0 1.25rem 1.25rem;
-}
-
 @media (max-width: 47.99rem) {
   .content {
     padding: 1.25rem;

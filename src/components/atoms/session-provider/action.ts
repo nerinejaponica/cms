@@ -12,7 +12,6 @@ export type SessionContextValue = {
   admin: Admin | null
   signIn: (admin: Admin) => void
   signOut: () => void
-  retry: () => void
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null)
@@ -20,7 +19,6 @@ export const SessionContext = createContext<SessionContextValue | null>(null)
 export function useSessionProvider(): SessionContextValue {
   const [status, setStatus] = useState(SessionStatus.LOADING)
   const [admin, setAdmin] = useState<Admin | null>(null)
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -48,7 +46,7 @@ export function useSessionProvider(): SessionContextValue {
     void checkSession()
 
     return () => controller.abort()
-  }, [attempt])
+  }, [])
 
   const signIn = useCallback((nextAdmin: Admin) => {
     setAdmin(nextAdmin)
@@ -60,15 +58,7 @@ export function useSessionProvider(): SessionContextValue {
     setStatus(SessionStatus.UNAUTHENTICATED)
   }, [])
 
-  const retry = useCallback(() => {
-    setStatus(SessionStatus.LOADING)
-    setAttempt((current) => current + 1)
-  }, [])
-
-  return useMemo(
-    () => ({ status, admin, signIn, signOut, retry }),
-    [status, admin, signIn, signOut, retry],
-  )
+  return useMemo(() => ({ status, admin, signIn, signOut }), [status, admin, signIn, signOut])
 }
 
 export function useSession(): SessionContextValue {
