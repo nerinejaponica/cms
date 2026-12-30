@@ -16,4 +16,5 @@ export type SongPage = {
 export type SongQuery = {
   cursor?: string
   status?: SongStatus
+  limit?: number
 }

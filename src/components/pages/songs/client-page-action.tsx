@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { SongLabel } from '@/common/constants/label/songs'
+import { PageSize } from '@/common/constants/page-size'
 import type { SongStatus } from '@/common/constants/song-status'
 import { ApiError } from '@/common/models/api-error'
 import type { Song } from '@/common/models/song'
@@ -16,6 +17,12 @@ export function useSongClientPageAction() {
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [status, setStatus] = useState<SongStatus>()
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [moreMessage, setMoreMessage] = useState('')
+  const [moreFailed, setMoreFailed] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
+  const moreRequest = useRef<AbortController | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -32,8 +39,9 @@ export function useSongClientPageAction() {
 
     async function loadSongs() {
       try {
-        const page = await listSongs({ status }, controller.signal)
+        const page = await listSongs({ status, limit: PageSize.SONGS }, controller.signal)
         setSongs(page.data)
+        setNextCursor(page.next_cursor)
       } catch (error) {
         if (controller.signal.aborted) return
         showError(error)
@@ -47,9 +55,64 @@ export function useSongClientPageAction() {
     return () => controller.abort()
   }, [status, signOut])
 
+  useEffect(() => () => moreRequest.current?.abort(), [])
+
+  const loadMore = useCallback(async () => {
+    if (nextCursor === null) return
+
+    const controller = new AbortController()
+    moreRequest.current = controller
+    setLoadingMore(true)
+    setMoreFailed(false)
+    setMoreMessage('')
+
+    try {
+      const query = { status, cursor: nextCursor, limit: PageSize.SONGS }
+      const page = await listSongs(query, controller.signal)
+      setSongs((current) => [...current, ...page.data])
+      setNextCursor(page.next_cursor)
+    } catch (error) {
+      if (controller.signal.aborted) return
+      if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
+        signOut()
+        return
+      }
+
+      setMoreFailed(true)
+      setMoreMessage(toErrorMessage(error))
+    }
+
+    setLoadingMore(false)
+  }, [nextCursor, status, signOut])
+
+  useEffect(() => {
+    const target = moreRef.current
+    if (target === null || nextCursor === null || loadingMore || moreFailed) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+
+        observer.disconnect()
+        void loadMore()
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(target)
+
+    return () => observer.disconnect()
+  }, [nextCursor, loadingMore, moreFailed, loadMore])
+
+  const onMoreMessageClose = useCallback(() => setMoreMessage(''), [])
+
   const onStatusChange = (nextStatus?: SongStatus) => {
     if (nextStatus === status) return
 
+    moreRequest.current?.abort()
+    setNextCursor(null)
+    setLoadingMore(false)
+    setMoreFailed(false)
+    setMoreMessage('')
     setLoading(true)
     setFailed(false)
     setMessage('')
@@ -74,7 +137,18 @@ export function useSongClientPageAction() {
     songs,
     status,
     onStatusChange,
+    moreRef,
+    onRetryMore: loadMore,
+    moreMessage,
+    onMoreMessageClose,
+    loadingMoreProps: { hidden: !loadingMore },
+    retryProps: { hidden: !moreFailed },
     loadingProps: { hidden: !loading },
-    emptyProps: { hidden: loading || songs.length > 0, title, description, titleRole },
+    emptyProps: {
+      hidden: loading || songs.length > 0,
+      title,
+      description,
+      titleRole,
+    },
   }
 }

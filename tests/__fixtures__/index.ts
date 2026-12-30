@@ -24,5 +24,5 @@ export const mockResetPath = '/reset-password?token=reset-token'
 export const mockResetPathWithoutToken = '/reset-password'
 export const mockNewPassword = 'new-secret-password'
 export const mockOtherPassword = 'other-secret-password'
-export const mockSongsKey = 'GET /api/admin/songs'
+export const mockSongsKey = 'GET /api/admin/songs?limit=15'
 export const mockEmptySongPage = { data: [], next_cursor: null }
