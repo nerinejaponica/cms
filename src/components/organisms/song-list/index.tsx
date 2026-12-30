@@ -1,6 +1,8 @@
+import { IconPath } from '@/common/constants/icon-path'
 import { SongLabel } from '@/common/constants/label/songs'
 import type { SongStatus } from '@/common/constants/song-status'
 import type { Song } from '@/common/models/song'
+import Icon from '@/components/atoms/icon'
 import SongStatusFilter from '@/components/molecules/song-status-filter'
 
 import { getSongListAction } from './action'
@@ -10,10 +12,11 @@ export type SongListProps = {
   songs: Song[]
   status?: SongStatus
   onStatusChange: (status?: SongStatus) => void
+  onDelete: (song: Song) => void
 }
 
-export default function SongList({ songs, status, onStatusChange }: SongListProps) {
-  const { rows } = getSongListAction(songs)
+export default function SongList({ songs, status, onStatusChange, onDelete }: SongListProps) {
+  const { rows } = getSongListAction(songs, onDelete)
 
   return (
     <div className={styles.wrapper}>
@@ -30,6 +33,7 @@ export default function SongList({ songs, status, onStatusChange }: SongListProp
             <th scope="col" className={styles.date}>
               {SongLabel.COLUMN_PUBLISHED_AT}
             </th>
+            <th scope="col" aria-label={SongLabel.COLUMN_ACTION} />
           </tr>
         </thead>
         <tbody>
@@ -45,6 +49,11 @@ export default function SongList({ songs, status, onStatusChange }: SongListProp
                 </span>
               </td>
               <td className={styles.date}>{row.publishedText}</td>
+              <td>
+                <button type="button" className={styles.delete} {...row.deleteProps}>
+                  <Icon path={IconPath.TRASH} />
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
