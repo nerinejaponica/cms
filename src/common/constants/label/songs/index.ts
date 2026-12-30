@@ -1,3 +1,16 @@
 export enum SongLabel {
   TITLE = 'Lagu',
+  LOADING = 'Memuat daftar lagu...',
+  EMPTY = 'Belum ada lagu',
+  EMPTY_FILTERED = 'Tidak ada lagu dengan status ini',
+  RETRY = 'Coba lagi',
+  FILTER = 'Filter status',
+  ALL = 'Semua status',
+  COLUMN_TITLE = 'Judul',
+  COLUMN_SLUG = 'Slug',
+  COLUMN_STATUS = 'Status',
+  COLUMN_PUBLISHED_AT = 'Tanggal tayang',
+  DRAFT = 'Draft',
+  PUBLISHED = 'Published',
+  NOT_PUBLISHED = 'Belum pernah tayang',
 }

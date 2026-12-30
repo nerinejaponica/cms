@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
@@ -43,6 +43,8 @@ import {
   mockPostPath,
   mockLiteraturePath,
   mockSongPath,
+  mockSongsKey,
+  mockEmptySongPage,
   mockTooManyMessage,
   mockUnknownPath,
 } from '@tests/__fixtures__'
@@ -275,11 +277,15 @@ test('stays on home and shows the error when logout fails', async () => {
 })
 
 test('shows the empty songs page to a logged in admin', async () => {
-  mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
+  mockApi({
+    [mockMeKey]: () => jsonResponse(mockSession),
+    [mockSongsKey]: () => jsonResponse(mockEmptySongPage),
+  })
 
   renderApp(mockSongPath)
 
   expect(await screen.findByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByText(SongLabel.EMPTY)).toBeVisible())
 })
 
 test('shows the empty literature page to a logged in admin', async () => {
