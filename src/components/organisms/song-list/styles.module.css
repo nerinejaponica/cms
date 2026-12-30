@@ -25,15 +25,20 @@
 }
 
 .table th:nth-child(3) {
-  width: 13rem;
+  width: 9rem;
 }
 
 .table th:nth-child(4) {
-  width: 12rem;
+  width: 10rem;
 }
 
 .table th:nth-child(5) {
-  width: 4.5rem;
+  width: 2.25rem;
+}
+
+.table th:nth-child(5),
+.table td:nth-child(5) {
+  padding-inline: 0.5rem;
 }
 
 .table tbody tr {
@@ -164,8 +169,13 @@ td.date {
     display: none;
   }
 
+  .table th,
+  .table td {
+    padding-inline: 0.625rem;
+  }
+
   .table th:nth-child(3) {
-    width: 9rem;
+    width: 6.5rem;
   }
 
   .status {
