@@ -6,6 +6,8 @@ export enum SongLabel {
   EMPTY_DESCRIPTION = 'Halaman ini akan menampilkan daftar lagu.',
   EMPTY_FILTERED_DESCRIPTION = 'Coba pilih status lain di kolom Status.',
   FAILED_DESCRIPTION = 'Periksa koneksi, lalu muat ulang halaman.',
+  LOADING_MORE = 'Memuat lagu berikutnya...',
+  LOAD_MORE = 'Muat lagi',
   FILTER = 'Filter status',
   ALL = 'Semua status',
   COLUMN_TITLE = 'Judul',

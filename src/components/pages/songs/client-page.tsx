@@ -1,4 +1,6 @@
 import { SongLabel } from '@/common/constants/label/songs'
+import Button from '@/components/atoms/button'
+import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
 import SongList from '@/components/organisms/song-list'
 
@@ -25,6 +27,20 @@ export default function SongClientPage() {
           </p>
           <EmptyState {...action.emptyProps} />
         </div>
+        <div ref={action.moreRef} className={styles.tail}>
+          <p role="status" className={styles.state} {...action.loadingMoreProps}>
+            {SongLabel.LOADING_MORE}
+          </p>
+          <Button
+            type="button"
+            className={styles.more}
+            onClick={action.onRetryMore}
+            {...action.retryProps}
+          >
+            {SongLabel.LOAD_MORE}
+          </Button>
+        </div>
+        <ToastMessage message={action.moreMessage} onClose={action.onMoreMessageClose} />
       </section>
     </main>
   )

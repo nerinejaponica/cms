@@ -12,8 +12,12 @@ import {
   mockDraftSongsKey,
   mockDraftTitle,
   mockEmptySongPage,
+  mockFirstSongPage,
   mockMeKey,
+  mockNextSongPage,
+  mockNextSongsKey,
   mockNotLoggedInMessage,
+  mockOlderTitle,
   mockPublishedDate,
   mockPublishedTitle,
   mockServerMessage,
@@ -111,4 +115,38 @@ test('returns to the login form when the session has expired', async () => {
   renderSongs()
 
   expect(await screen.findByRole('heading', { name: LoginLabel.TITLE })).toBeInTheDocument()
+})
+
+test('loads the next page when the end of the list is in view', async () => {
+  mockApi(() => jsonResponse(mockFirstSongPage), {
+    [mockNextSongsKey]: () => jsonResponse(mockNextSongPage),
+  })
+
+  renderSongs()
+
+  expect(await screen.findByText(mockOlderTitle)).toBeInTheDocument()
+  expect(screen.getByText(mockPublishedTitle)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: SongLabel.LOAD_MORE })).not.toBeInTheDocument()
+})
+
+test('stops loading after a failure until the button is clicked', async () => {
+  const nextPage = vi
+    .fn<() => Response>()
+    .mockReturnValueOnce(
+      errorResponse(
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ApiErrorCode.UNKNOWN_ERROR,
+        mockServerMessage,
+      ),
+    )
+    .mockReturnValue(jsonResponse(mockNextSongPage))
+  mockApi(() => jsonResponse(mockFirstSongPage), { [mockNextSongsKey]: nextPage })
+  renderSongs()
+
+  const retry = await screen.findByRole('button', { name: SongLabel.LOAD_MORE })
+  expect(screen.getByText(mockServerMessage)).toBeVisible()
+  expect(nextPage).toHaveBeenCalledTimes(1)
+  await userEvent.click(retry)
+
+  expect(await screen.findByText(mockOlderTitle)).toBeInTheDocument()
 })
