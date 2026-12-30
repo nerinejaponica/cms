@@ -1,4 +1,5 @@
 import { SongLabel } from '@/common/constants/label/songs'
+import { Skeleton } from '@/common/constants/skeleton'
 import { SongStatus } from '@/common/constants/song-status'
 import type { Song } from '@/common/models/song'
 
@@ -13,8 +14,12 @@ function toPublishedText(publishedAt: string | null) {
   return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(publishedAt))
 }
 
-export function getSongListAction(songs: Song[], onDelete: (song: Song) => void) {
+const skeletonRows = Array.from({ length: Skeleton.SONG_ROWS }, (_, index) => index)
+
+export function getSongListAction(songs: Song[], loading: boolean, onDelete: (song: Song) => void) {
   return {
+    skeletonRows,
+    skeletonProps: { hidden: !loading },
     rows: songs.map((song) => ({
       id: song.id,
       title: song.title_ja,

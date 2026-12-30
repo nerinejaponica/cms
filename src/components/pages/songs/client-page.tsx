@@ -21,16 +21,17 @@ export default function SongClientPage() {
           <SongList
             songs={action.songs}
             status={action.status}
+            loading={action.listLoading}
             onStatusChange={action.onStatusChange}
             onDelete={action.onDelete}
           />
-          <p role="status" className={styles.state} {...action.loadingProps}>
+          <p role="status" className={styles.announcement} {...action.loadingProps}>
             {SongLabel.LOADING}
           </p>
           <EmptyState {...action.emptyProps} />
         </div>
         <div ref={action.moreRef} className={styles.tail}>
-          <p role="status" className={styles.state} {...action.loadingMoreProps}>
+          <p role="status" className={styles.announcement} {...action.loadingMoreProps}>
             {SongLabel.LOADING_MORE}
           </p>
           <Button

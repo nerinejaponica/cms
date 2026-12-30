@@ -141,6 +141,7 @@ export function useSongClientPageAction() {
   return {
     songs,
     status,
+    listLoading: loading || loadingMore,
     onStatusChange,
     deleting,
     onDelete: setDeleting,
