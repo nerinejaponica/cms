@@ -6,6 +6,7 @@ import ForgotPasswordClientPage from '@/components/pages/forgot-password/client-
 import HomeClientPage from '@/components/pages/home/client-page'
 import LoginClientPage from '@/components/pages/login/client-page'
 import SongClientPage from '@/components/pages/songs/client-page'
+import SongFormClientPage from '@/components/pages/song-form/client-page'
 import LiteratureClientPage from '@/components/pages/literature/client-page'
 import PostClientPage from '@/components/pages/posts/client-page'
 import TaxonomyClientPage from '@/components/pages/taxonomy/client-page'
@@ -25,6 +26,8 @@ export default function App() {
           <Route element={<AdminLayout />}>
             <Route path={RoutePath.HOME} element={<HomeClientPage />} />
             <Route path={RoutePath.SONGS} element={<SongClientPage />} />
+            <Route path={RoutePath.SONG_CREATE} element={<SongFormClientPage />} />
+            <Route path={RoutePath.SONG_EDIT} element={<SongFormClientPage />} />
             <Route path={RoutePath.LITERATURE} element={<LiteratureClientPage />} />
             <Route path={RoutePath.POSTS} element={<PostClientPage />} />
             <Route path={RoutePath.TAXONOMY} element={<TaxonomyClientPage />} />

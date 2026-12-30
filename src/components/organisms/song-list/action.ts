@@ -1,3 +1,6 @@
+import { generatePath } from 'react-router'
+
+import { RoutePath } from '@/common/constants/route-path'
 import { SongLabel } from '@/common/constants/label/songs'
 import { Skeleton } from '@/common/constants/skeleton'
 import { SongStatus } from '@/common/constants/song-status'
@@ -27,8 +30,21 @@ export function getSongListAction(songs: Song[], loading: boolean, onDelete: (so
       status: song.status,
       statusLabel: statusLabels[song.status],
       publishedText: toPublishedText(song.published_at),
+      menuId: `song-actions-${song.id}`,
+      triggerProps: {
+        popoverTarget: `song-actions-${song.id}`,
+        'aria-label': `${SongLabel.COLUMN_ACTION} ${song.title_ja}`,
+        style: { anchorName: `--song-actions-${song.id}` },
+      },
+      menuProps: { style: { positionAnchor: `--song-actions-${song.id}` } },
+      editProps: {
+        to: generatePath(RoutePath.SONG_EDIT, { id: String(song.id) }),
+        'aria-label': `${SongLabel.EDIT} ${song.title_ja}`,
+      },
       deleteProps: {
         hidden: song.status !== SongStatus.DRAFT,
+        popoverTarget: `song-actions-${song.id}`,
+        popoverTargetAction: 'hide' as const,
         'aria-label': `${SongLabel.DELETE} ${song.title_ja}`,
         onClick: () => onDelete(song),
       },

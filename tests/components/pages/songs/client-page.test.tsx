@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
@@ -156,9 +156,15 @@ test('stops loading after a failure until the button is clicked', async () => {
 })
 
 async function confirmDraftDelete() {
-  await userEvent.click(await screen.findByRole('button', { name: mockDeleteDraftName }))
+  await userEvent.click(
+    await screen.findByRole('button', { name: mockDeleteDraftName, hidden: true }),
+  )
   const dialog = screen.getByRole('dialog', { name: SongLabel.DELETE_TITLE })
   await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.DELETE }))
+}
+
+function findDeleteButton(name: string) {
+  return screen.queryByLabelText(name)
 }
 
 test('offers to delete draft songs only', async () => {
@@ -166,8 +172,9 @@ test('offers to delete draft songs only', async () => {
 
   renderSongs()
 
-  expect(await screen.findByRole('button', { name: mockDeleteDraftName })).toBeVisible()
-  expect(screen.queryByRole('button', { name: mockDeletePublishedName })).not.toBeInTheDocument()
+  await screen.findByText(mockPublishedTitle)
+  expect(findDeleteButton(mockDeleteDraftName)).not.toHaveAttribute('hidden')
+  expect(findDeleteButton(mockDeletePublishedName)).toHaveAttribute('hidden')
 })
 
 test('removes a draft song after the delete is confirmed', async () => {
@@ -179,7 +186,7 @@ test('removes a draft song after the delete is confirmed', async () => {
   await confirmDraftDelete()
 
   expect(await screen.findByText(SongLabel.DELETED)).toBeVisible()
-  expect(screen.queryByRole('button', { name: mockDeleteDraftName })).not.toBeInTheDocument()
+  expect(findDeleteButton(mockDeleteDraftName)).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
@@ -187,7 +194,9 @@ test('keeps the song when the delete is cancelled', async () => {
   mockApi(() => jsonResponse(mockSongPage))
   renderSongs()
 
-  await userEvent.click(await screen.findByRole('button', { name: mockDeleteDraftName }))
+  await userEvent.click(
+    await screen.findByRole('button', { name: mockDeleteDraftName, hidden: true }),
+  )
   await userEvent.click(screen.getByRole('button', { name: SongLabel.CANCEL }))
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -204,7 +213,7 @@ test('reports why a song could not be deleted', async () => {
   await confirmDraftDelete()
 
   expect(await screen.findByText(mockPublishedSongMessage)).toBeVisible()
-  expect(screen.getByRole('button', { name: mockDeleteDraftName })).toBeInTheDocument()
+  expect(findDeleteButton(mockDeleteDraftName)).toBeInTheDocument()
 })
 
 function findSkeleton() {
@@ -229,4 +238,21 @@ test('hides the skeleton rows after the songs are loaded', async () => {
 
   await screen.findByText(mockPublishedTitle)
   await waitFor(() => expect(findSkeleton()).not.toBeVisible())
+})
+
+test('shows the saved notice once and drops it from history', async () => {
+  mockApi(() => jsonResponse(mockSongPage))
+  function HistoryState() {
+    return <output>{JSON.stringify(useLocation().state)}</output>
+  }
+
+  render(
+    <MemoryRouter initialEntries={[{ pathname: mockSongPath, state: { notice: SongLabel.SAVED } }]}>
+      <App />
+      <HistoryState />
+    </MemoryRouter>,
+  )
+
+  expect(await screen.findByText(SongLabel.SAVED)).toBeVisible()
+  await waitFor(() => expect(screen.getByText('null')).toBeInTheDocument())
 })

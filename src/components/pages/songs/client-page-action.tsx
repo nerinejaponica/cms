@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { SongLabel } from '@/common/constants/label/songs'
@@ -12,6 +13,8 @@ import { toErrorMessage } from '@/utils/error-message'
 
 export function useSongClientPageAction() {
   const { signOut } = useSession()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [songs, setSongs] = useState<Song[]>([])
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
@@ -24,6 +27,13 @@ export function useSongClientPageAction() {
   const moreRef = useRef<HTMLDivElement>(null)
   const [deleting, setDeleting] = useState<Song | null>(null)
   const moreRequest = useRef<AbortController | null>(null)
+  const [notice, setNotice] = useState(() => String(location.state?.notice ?? ''))
+
+  useEffect(() => {
+    if (location.state === null) return
+
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -110,6 +120,8 @@ export function useSongClientPageAction() {
 
   const onDeleted = (id: number) => setSongs((current) => current.filter((song) => song.id !== id))
 
+  const onNoticeClose = useCallback(() => setNotice(''), [])
+
   const onStatusChange = (nextStatus?: SongStatus) => {
     if (nextStatus === status) return
 
@@ -141,6 +153,8 @@ export function useSongClientPageAction() {
   return {
     songs,
     status,
+    notice,
+    onNoticeClose,
     listLoading: loading || loadingMore,
     onStatusChange,
     deleting,
