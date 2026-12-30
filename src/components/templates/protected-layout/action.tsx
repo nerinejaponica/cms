@@ -6,7 +6,7 @@ import { SessionStatus } from '@/common/constants/session-status'
 import { useSession } from '@/components/atoms/session-provider/action'
 
 export function useProtectedLayoutAction() {
-  const { status } = useSession()
+  const { status, retry } = useSession()
 
   let content: ReactNode = null
   if (status === SessionStatus.AUTHENTICATED) content = <Outlet />
@@ -16,6 +16,8 @@ export function useProtectedLayoutAction() {
 
   return {
     checkingProps: { hidden: status !== SessionStatus.LOADING },
+    unavailableProps: { hidden: status !== SessionStatus.UNAVAILABLE },
+    onRetry: retry,
     content,
   }
 }
