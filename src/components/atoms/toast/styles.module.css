@@ -18,7 +18,7 @@
 }
 
 .toast[data-variant='success'] {
-  --toast-background: var(--color-primary);
+  --toast-background: #176b37;
 }
 
 .badge {
