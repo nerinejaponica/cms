@@ -1,5 +1,5 @@
 import { ApiPath } from '@/common/constants/api-path'
-import type { SongPage, SongQuery } from '@/common/models/song'
+import type { SongDetail, SongInput, SongPage, SongQuery } from '@/common/models/song'
 import { apiClient } from '@/utils/api-client'
 
 export function listSongs(query: SongQuery = {}, signal?: AbortSignal) {
@@ -15,4 +15,16 @@ export function listSongs(query: SongQuery = {}, signal?: AbortSignal) {
 
 export function deleteSong(id: number, signal?: AbortSignal) {
   return apiClient.delete<void>(`${ApiPath.ADMIN_SONGS}/${id}`, signal)
+}
+
+export function getSong(id: number, signal?: AbortSignal) {
+  return apiClient.get<SongDetail>(`${ApiPath.ADMIN_SONGS}/${id}`, signal)
+}
+
+export function createSong(input: SongInput, signal?: AbortSignal) {
+  return apiClient.post<SongDetail>(ApiPath.ADMIN_SONGS, input, signal)
+}
+
+export function updateSong(id: number, input: SongInput, signal?: AbortSignal) {
+  return apiClient.put<SongDetail>(`${ApiPath.ADMIN_SONGS}/${id}`, input, signal)
 }

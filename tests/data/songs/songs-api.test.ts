@@ -1,10 +1,13 @@
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { SongStatus } from '@/common/constants/song-status'
-import { deleteSong, listSongs } from '@/data/songs/songs-api'
+import { createSong, deleteSong, getSong, listSongs, updateSong } from '@/data/songs/songs-api'
 import {
   mockCursor,
   mockPublishedMessage,
+  mockSlugTakenMessage,
+  mockSongDetail,
   mockSongId,
+  mockSongInput,
   mockSongPage,
   mockSongsCursorUrl,
   mockSongsDraftUrl,
@@ -68,4 +71,40 @@ test('deleteSong rejects with the message for a published song', async () => {
   mockFetch(jsonResponse({ error: { code: 'song_published', message: mockPublishedMessage } }, 409))
 
   await expect(deleteSong(mockSongId)).rejects.toThrow(mockPublishedMessage)
+})
+
+test('getSong gets one song by id', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockSongDetail))
+
+  await expect(getSong(mockSongId)).resolves.toEqual(mockSongDetail)
+
+  expect(fetchMock.mock.calls[0][0]).toBe(mockSongUrl)
+})
+
+test('createSong posts the song', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockSongDetail, 201))
+
+  await expect(createSong(mockSongInput)).resolves.toEqual(mockSongDetail)
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockSongsUrl)
+  expect(init?.method).toBe('POST')
+  expect(init?.body).toBe(JSON.stringify(mockSongInput))
+})
+
+test('updateSong puts the song by id', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockSongDetail))
+
+  await updateSong(mockSongId, mockSongInput)
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockSongUrl)
+  expect(init?.method).toBe('PUT')
+  expect(init?.body).toBe(JSON.stringify(mockSongInput))
+})
+
+test('createSong rejects with the message for a taken slug', async () => {
+  mockFetch(jsonResponse({ error: { code: 'slug_taken', message: mockSlugTakenMessage } }, 409))
+
+  await expect(createSong(mockSongInput)).rejects.toThrow(mockSlugTakenMessage)
 })
