@@ -99,6 +99,17 @@
   outline-offset: -2px;
 }
 
+@media (min-width: 48rem) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 100svh;
+    overflow: hidden auto;
+  }
+}
+
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .layout {
     grid-template-columns: 4.75rem minmax(0, 1fr);
@@ -136,7 +147,11 @@
 
   .bar {
     display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 5;
     padding: 0.5rem 0.75rem;
+    background: var(--color-primary);
   }
 
   .backdrop {
