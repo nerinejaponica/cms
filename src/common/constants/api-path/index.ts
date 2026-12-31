@@ -5,4 +5,7 @@ export enum ApiPath {
   AUTH_FORGOT_PASSWORD = '/auth/forgot-password',
   AUTH_RESET_PASSWORD = '/auth/reset-password',
   ADMIN_SONGS = '/admin/songs',
+  ARTISTS = '/artists',
+  SOURCES = '/sources',
+  TAGS = '/tags',
 }

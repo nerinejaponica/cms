@@ -54,3 +54,10 @@ export const mockSavedLyrics = {
   id: 2,
   warnings: [{ path: 'footnotes[0]', message: 'catatan kaki 1 tidak dipakai' }],
 }
+export const mockRelationsUrl = '/api/admin/songs/2/relations'
+export const mockRelationsInput = { artist_ids: [1], source_ids: [], tag_ids: [3] }
+export const mockRelations = {
+  artists: [{ id: 1, slug: 'yoasobi', name_ja: 'YOASOBI', name_romaji: null }],
+  sources: [],
+  tags: [{ id: 3, slug: 'opening', name: 'Opening' }],
+}
