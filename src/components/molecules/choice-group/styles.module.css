@@ -1,0 +1,52 @@
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+}
+
+.legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.empty {
+  clear: both;
+  margin: 0;
+  color: #6b7790;
+  font-size: 0.875rem;
+}
+
+.choices {
+  display: flex;
+  clear: both;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #c7c7cc;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-primary);
+  background: #e8ebf5;
+  font-weight: 700;
+}
+
+.choice input {
+  accent-color: var(--color-primary);
+}

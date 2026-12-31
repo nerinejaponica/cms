@@ -31,6 +31,7 @@ export default function SongForm({
   saving,
   submitLabel,
   onChange,
+  children,
   ...props
 }: SongFormProps) {
   const fields = getSongFormAction(values, errors, slugLocked, onChange)
@@ -89,6 +90,7 @@ export default function SongForm({
           </FormField>
         </div>
       </section>
+      {children}
       <div className={styles.actions}>
         <Link className={styles.cancel} to={RoutePath.SONGS}>
           {SongLabel.CANCEL}
