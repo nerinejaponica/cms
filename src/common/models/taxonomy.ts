@@ -30,3 +30,13 @@ export type SongRelationsInput = {
   source_ids: number[]
   tag_ids: number[]
 }
+
+export type ArtistInput = Omit<Artist, 'id'>
+
+export type SourceInput = Omit<Source, 'id'>
+
+export type TagInput = Omit<Tag, 'id'>
+
+export type TaxonomyInput = ArtistInput | SourceInput | TagInput
+
+export type TaxonomyItem = Artist | Source | Tag

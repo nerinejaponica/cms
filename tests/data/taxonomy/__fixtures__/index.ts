@@ -5,3 +5,4 @@ export const mockSources = {
   data: [{ id: 2, slug: 'oshi-no-ko', name_ja: '推しの子', name_romaji: null, kind: 'anime' }],
 }
 export const mockTags = { data: [{ id: 3, slug: 'opening', name: 'Opening' }] }
+export const mockTagInput = { slug: 'opening', name: 'Opening' }
