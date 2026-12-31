@@ -20,6 +20,7 @@ import {
   mockSession,
   mockSong,
   mockSongKey,
+  mockWarning,
 } from '@tests/components/pages/lyrics/__fixtures__'
 
 function jsonResponse(body: unknown, status: number = HttpStatusCode.OK) {
@@ -224,4 +225,17 @@ test('adds, fills and removes footnotes', async () => {
   await waitFor(() =>
     expect(sentBody(fetchMock).footnotes).toEqual([{ id: 2, text: mockSecondTranslation }]),
   )
+})
+
+test('shows the warnings of a saved lyrics until the footnotes change', async () => {
+  renderLyrics({
+    [mockLyricsKey]: () => jsonResponse({ ...mockSavedLyrics, warnings: [mockWarning] }),
+  })
+  await screen.findByLabelText(firstLine)
+
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.SAVE }))
+
+  expect(await screen.findByText(mockWarning.message)).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.ADD_FOOTNOTE }))
+  expect(screen.queryByText(mockWarning.message)).not.toBeInTheDocument()
 })
