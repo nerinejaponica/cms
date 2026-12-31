@@ -4,11 +4,13 @@ import { useNavigate, useParams } from 'react-router'
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { SongField } from '@/common/constants/field/song'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { RelationsLabel } from '@/common/constants/label/relations'
 import { SongLabel } from '@/common/constants/label/songs'
 import { RoutePath } from '@/common/constants/route-path'
 import { ApiError } from '@/common/models/api-error'
 import type { SongKeptValues } from '@/common/models/song'
 import { useSession } from '@/components/atoms/session-provider/action'
+import { useSongRelationsAction } from '@/components/organisms/song-relations/action'
 import { createSong, getSong, updateSong } from '@/data/songs/songs-api'
 import { toErrorMessage } from '@/utils/error-message'
 import { toFieldErrors } from '@/utils/field-errors'
@@ -30,6 +32,9 @@ export function useSongFormClientPageAction() {
   const [saving, setSaving] = useState(false)
   const formRef = useRef<HTMLDivElement>(null)
   const focusInvalid = useRef(false)
+  let songId: number | undefined
+  if (isEdit && !loading && loadError === '') songId = Number(id)
+  const relations = useSongRelationsAction(songId)
   const mounted = useRef(false)
 
   useEffect(() => {
@@ -116,6 +121,15 @@ export function useSongFormClientPageAction() {
     setMessage(error.message)
   }
 
+  function showRelationsError(error: unknown) {
+    if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
+      signOut()
+      return
+    }
+
+    setMessage(`${RelationsLabel.SAVE_FAILED} ${toErrorMessage(error)}`)
+  }
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSaving(true)
@@ -126,16 +140,25 @@ export function useSongFormClientPageAction() {
       const input = toSongInput(values, kept)
       if (id === undefined) await createSong(input)
       if (id !== undefined) await updateSong(Number(id), input)
-      if (!mounted.current) return
-
-      navigate(RoutePath.SONGS, { state: { notice: SongLabel.SAVED } })
-      return
     } catch (error) {
       if (!mounted.current) return
       showSaveError(error)
+      setSaving(false)
+      return
     }
 
-    setSaving(false)
+    try {
+      await relations.save()
+    } catch (error) {
+      if (!mounted.current) return
+      showRelationsError(error)
+      setSaving(false)
+      return
+    }
+
+    if (!mounted.current) return
+
+    navigate(RoutePath.SONGS, { state: { notice: SongLabel.SAVED } })
   }
 
   const onMessageClose = useCallback(() => setMessage(''), [])
@@ -164,6 +187,7 @@ export function useSongFormClientPageAction() {
     formProps: { values, errors, slugLocked, saving, submitLabel, onChange, onSubmit },
     loadingProps: { hidden: !loading },
     formWrapperProps: { ref: formRef, hidden: loading || loadError !== '' },
+    relationsProps: { ...relations.viewProps, disabled: saving },
     failedProps: {
       hidden: loadError === '',
       title: loadError,

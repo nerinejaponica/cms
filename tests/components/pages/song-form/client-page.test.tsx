@@ -5,9 +5,12 @@ import { MemoryRouter, useNavigate } from 'react-router'
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { NavigationLabel } from '@/common/constants/label/navigation'
+import { RelationsLabel } from '@/common/constants/label/relations'
 import { SongLabel } from '@/common/constants/label/songs'
 import App from '@/app'
 import {
+  mockArtists,
+  mockArtistsKey,
   mockBackName,
   mockCreateKey,
   mockEditPath,
@@ -17,6 +20,10 @@ import {
   mockNotFoundMessage,
   mockOtherEditPath,
   mockOtherSongKey,
+  mockRelationsKey,
+  mockSourcesKey,
+  mockTags,
+  mockTagsKey,
   mockRequiredMessage,
   mockSession,
   mockSlug,
@@ -41,6 +48,10 @@ function renderAt(path: string, routes: Record<string, () => Response | Promise<
   const all: Record<string, () => Response | Promise<Response>> = {
     [mockMeKey]: () => jsonResponse(mockSession),
     [mockSongsKey]: () => jsonResponse(mockSongPage),
+    [mockArtistsKey]: () => jsonResponse(mockArtists),
+    [mockSourcesKey]: () => jsonResponse({ data: [] }),
+    [mockTagsKey]: () => jsonResponse(mockTags),
+    [mockRelationsKey]: () => jsonResponse(mockSong),
     ...routes,
   }
   const fetchMock = vi.fn<typeof fetch>(async (input, init) =>
@@ -178,4 +189,125 @@ test('clears the previous song when the edited song changes', async () => {
   await userEvent.click(screen.getByRole('button', { name: mockBackName }))
 
   expect(screen.getByLabelText(SongLabel.TITLE_JA)).toHaveValue('')
+})
+
+test('saves the chosen artists, sources and tags of a song', async () => {
+  const fetchMock = renderAt(mockEditPath, {
+    [mockSongKey]: () => jsonResponse(mockSong),
+    [mockUpdateKey]: () => jsonResponse(mockSong),
+  })
+  const remove = `${RelationsLabel.REMOVE} YOASOBI`
+  await userEvent.click(await screen.findByRole('button', { name: remove }))
+  await userEvent.type(
+    screen.getByRole('searchbox', {
+      name: `${RelationsLabel.SEARCH} ${RelationsLabel.ARTISTS.toLowerCase()}`,
+    }),
+    'aim',
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Aimer' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Ballad' }))
+  await userEvent.click(screen.getByRole('button', { name: SongLabel.SAVE }))
+
+  expect(await screen.findByText(SongLabel.SAVED)).toBeVisible()
+  const body = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/relations'))?.[1]?.body
+  expect(JSON.parse(String(body))).toEqual({ artist_ids: [4], source_ids: [], tag_ids: [3] })
+})
+
+test('has no relations on the create form', async () => {
+  renderAt(mockCreatePath, {})
+  await screen.findByLabelText(SongLabel.TITLE_JA)
+
+  expect(screen.queryByRole('region', { name: RelationsLabel.TITLE })).not.toBeInTheDocument()
+})
+
+test('says when no artist matches the search', async () => {
+  renderAt(mockEditPath, { [mockSongKey]: () => jsonResponse(mockSong) })
+  const search = await screen.findByRole('searchbox', {
+    name: `${RelationsLabel.SEARCH} ${RelationsLabel.ARTISTS.toLowerCase()}`,
+  })
+
+  await userEvent.type(search, 'zzz')
+
+  const messages = screen.getAllByText(RelationsLabel.NOT_FOUND)
+  expect(messages.filter((message) => !message.hidden)).toHaveLength(1)
+})
+
+test('finds a kanji name by its romaji', async () => {
+  renderAt(mockEditPath, { [mockSongKey]: () => jsonResponse(mockSong) })
+  const search = await screen.findByRole('searchbox', {
+    name: `${RelationsLabel.SEARCH} ${RelationsLabel.ARTISTS.toLowerCase()}`,
+  })
+
+  await userEvent.type(search, 'hanazono')
+
+  expect(screen.getByRole('button', { name: '花園 雪 · Hanazono Yuki' })).toBeInTheDocument()
+})
+
+test('ignores spaces and hyphens when searching', async () => {
+  renderAt(mockEditPath, { [mockSongKey]: () => jsonResponse(mockSong) })
+  const search = await screen.findByRole('searchbox', {
+    name: `${RelationsLabel.SEARCH} ${RelationsLabel.ARTISTS.toLowerCase()}`,
+  })
+
+  await userEvent.type(search, 'hana-zonoyuki')
+
+  expect(screen.getByRole('button', { name: '花園 雪 · Hanazono Yuki' })).toBeInTheDocument()
+})
+
+test('stays on the form when only the relations fail to save', async () => {
+  renderAt(mockEditPath, {
+    [mockSongKey]: () => jsonResponse(mockSong),
+    [mockUpdateKey]: () => jsonResponse(mockSong),
+    [mockRelationsKey]: () =>
+      errorResponse(
+        HttpStatusCode.UNPROCESSABLE_ENTITY,
+        ApiErrorCode.VALIDATION_FAILED,
+        mockInvalidMessage,
+      ),
+  })
+  await screen.findByRole('checkbox', { name: 'Ballad' })
+
+  await userEvent.click(screen.getByRole('button', { name: SongLabel.SAVE }))
+
+  expect(
+    await screen.findByText(`${RelationsLabel.SAVE_FAILED} ${mockInvalidMessage}`),
+  ).toBeVisible()
+  expect(screen.getByLabelText(SongLabel.TITLE_JA)).toBeInTheDocument()
+})
+
+test('leaves the relations alone when they could not be loaded', async () => {
+  const fetchMock = renderAt(mockEditPath, {
+    [mockSongKey]: () => jsonResponse(mockSong),
+    [mockUpdateKey]: () => jsonResponse(mockSong),
+    [mockTagsKey]: () => errorResponse(500, ApiErrorCode.UNKNOWN_ERROR, mockNotFoundMessage),
+  })
+  expect(await screen.findByText(mockNotFoundMessage)).toBeVisible()
+
+  await userEvent.click(screen.getByRole('button', { name: SongLabel.SAVE }))
+
+  expect(await screen.findByText(SongLabel.SAVED)).toBeVisible()
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/relations'))).toBe(false)
+})
+
+test('locks the choices while saving', async () => {
+  renderAt(mockEditPath, {
+    [mockSongKey]: () => jsonResponse(mockSong),
+    [mockUpdateKey]: () => new Promise<Response>(() => {}),
+  })
+  const tag = await screen.findByRole('checkbox', { name: 'Ballad' })
+
+  await userEvent.click(screen.getByRole('button', { name: SongLabel.SAVE }))
+
+  expect(tag).toBeDisabled()
+})
+
+test('does not save when Enter is pressed in a search box', async () => {
+  const fetchMock = renderAt(mockEditPath, { [mockSongKey]: () => jsonResponse(mockSong) })
+  const search = await screen.findByRole('searchbox', {
+    name: `${RelationsLabel.SEARCH} ${RelationsLabel.ARTISTS.toLowerCase()}`,
+  })
+
+  await userEvent.type(search, 'aim{Enter}')
+
+  expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
 })
