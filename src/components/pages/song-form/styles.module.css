@@ -7,8 +7,8 @@
 
 .heading {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.125rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid rgb(29 36 64 / 0.14);
 }
@@ -18,23 +18,6 @@
   overflow-wrap: anywhere;
   margin: 0;
   color: var(--color-accent-strong);
-}
-
-.back {
-  display: flex;
-  flex: none;
-  margin-left: -0.5rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  color: var(--color-accent-strong);
-}
-
-.back:hover {
-  background: rgb(150 40 47 / 0.1);
-}
-
-.back:focus-visible {
-  outline: 2px solid var(--color-accent-strong);
 }
 
 @media (max-width: 47.99rem) {

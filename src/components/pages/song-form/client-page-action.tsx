@@ -140,8 +140,9 @@ export function useSongFormClientPageAction() {
 
   const onMessageClose = useCallback(() => setMessage(''), [])
 
-  let title: string = SongLabel.ADD
-  if (isEdit) title = SongLabel.EDIT_TITLE
+  let pageName = SongLabel.ADD
+  if (isEdit) pageName = SongLabel.EDIT_TITLE
+  let title: string = pageName
   let titleLang: string | undefined
   if (songTitle !== '') {
     title = songTitle
@@ -153,6 +154,10 @@ export function useSongFormClientPageAction() {
 
   return {
     title,
+    breadcrumbProps: {
+      links: [{ to: RoutePath.SONGS, label: SongLabel.TITLE }],
+      current: pageName,
+    },
     titleProps: { lang: titleLang },
     message,
     onMessageClose,

@@ -4,4 +4,5 @@ export enum NavigationLabel {
   OPEN_MENU = 'Buka menu',
   CLOSE_MENU = 'Tutup menu',
   HOME = 'Beranda',
+  BREADCRUMB = 'Posisi halaman',
 }

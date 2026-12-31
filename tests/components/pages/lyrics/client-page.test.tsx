@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router'
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { LyricsLabel } from '@/common/constants/label/lyrics'
+import { NavigationLabel } from '@/common/constants/label/navigation'
+import { SongLabel } from '@/common/constants/label/songs'
 import App from '@/app'
 import {
   mockInvalidMessage,
@@ -238,4 +240,18 @@ test('shows the warnings of a saved lyrics until the footnotes change', async ()
   expect(await screen.findByText(mockWarning.message)).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: LyricsLabel.ADD_FOOTNOTE }))
   expect(screen.queryByText(mockWarning.message)).not.toBeInTheDocument()
+})
+
+test('shows where the page is and links back to the list and the song', async () => {
+  renderLyrics({})
+  await screen.findByLabelText(firstLine)
+
+  const breadcrumb = within(screen.getByRole('navigation', { name: NavigationLabel.BREADCRUMB }))
+
+  expect(breadcrumb.getByRole('link', { name: SongLabel.TITLE })).toHaveAttribute('href', '/songs')
+  expect(breadcrumb.getByRole('link', { name: mockSong.title_ja })).toHaveAttribute(
+    'href',
+    '/songs/2/edit',
+  )
+  expect(breadcrumb.getByText(LyricsLabel.TITLE)).toHaveAttribute('aria-current', 'page')
 })
