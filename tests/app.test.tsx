@@ -320,7 +320,7 @@ test('shows the empty posts page to a logged in admin', async () => {
   expect(await screen.findByRole('heading', { name: PostLabel.TITLE })).toBeInTheDocument()
 })
 
-test('shows the empty taxonomy page to a logged in admin', async () => {
+test('shows the taxonomy page to a logged in admin', async () => {
   mockApi({ [mockMeKey]: () => jsonResponse(mockSession) })
 
   renderApp(mockTaxonomyPath)
