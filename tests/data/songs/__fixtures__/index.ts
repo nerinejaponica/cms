@@ -35,3 +35,22 @@ export const mockSongInput = {
 }
 export const mockSongDetail = { ...mockSongInput, id: 2, published_at: null }
 export const mockSlugTakenMessage = 'Slug sudah dipakai lagu lain.'
+export const mockLyricsUrl = '/api/admin/songs/2/lyrics'
+export const mockLyricsInput = {
+  lyrics: {
+    schemaVersion: 1,
+    stanzas: [
+      {
+        lines: [{ ja: '{夜|よる}の{底|そこ}', romaji: 'yoru no soko[^1]' }],
+        translations: [{ span: 1, text: 'Dasar malam' }],
+      },
+    ],
+  },
+  footnotes: [{ id: 1, text: 'Yoru: malam.' }],
+}
+export const mockSongLyrics = { ...mockLyricsInput, id: 2, title_ja: '夜に駆ける' }
+export const mockSavedLyrics = {
+  ...mockLyricsInput,
+  id: 2,
+  warnings: [{ path: 'footnotes[0]', message: 'catatan kaki 1 tidak dipakai' }],
+}

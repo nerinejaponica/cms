@@ -1,8 +1,20 @@
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { SongStatus } from '@/common/constants/song-status'
-import { createSong, deleteSong, getSong, listSongs, updateSong } from '@/data/songs/songs-api'
+import {
+  createSong,
+  deleteSong,
+  getSong,
+  getSongLyrics,
+  listSongs,
+  updateSong,
+  updateSongLyrics,
+} from '@/data/songs/songs-api'
 import {
   mockCursor,
+  mockLyricsInput,
+  mockLyricsUrl,
+  mockSavedLyrics,
+  mockSongLyrics,
   mockPublishedMessage,
   mockSlugTakenMessage,
   mockSongDetail,
@@ -107,4 +119,23 @@ test('createSong rejects with the message for a taken slug', async () => {
   mockFetch(jsonResponse({ error: { code: 'slug_taken', message: mockSlugTakenMessage } }, 409))
 
   await expect(createSong(mockSongInput)).rejects.toThrow(mockSlugTakenMessage)
+})
+
+test('getSongLyrics reads the lyrics from the song detail', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockSongLyrics))
+
+  await expect(getSongLyrics(mockSongId)).resolves.toEqual(mockSongLyrics)
+
+  expect(fetchMock.mock.calls[0][0]).toBe(mockSongUrl)
+})
+
+test('updateSongLyrics replaces the lyrics and returns the warnings', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockSavedLyrics))
+
+  await expect(updateSongLyrics(mockSongId, mockLyricsInput)).resolves.toEqual(mockSavedLyrics)
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockLyricsUrl)
+  expect(init?.method).toBe('PUT')
+  expect(init?.body).toBe(JSON.stringify(mockLyricsInput))
 })
