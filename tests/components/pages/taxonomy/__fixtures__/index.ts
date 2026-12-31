@@ -21,3 +21,5 @@ export const mockNewArtist = {
   name_ja: 'いきものがかり',
   name_romaji: 'Ikimono Gakari',
 }
+export const mockArtistDeleteKey = 'DELETE /api/admin/artists/1'
+export const mockInUseMessage = 'Artis masih dipakai lagu.'

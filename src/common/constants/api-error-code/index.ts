@@ -4,6 +4,7 @@ export enum ApiErrorCode {
   UNKNOWN_ERROR = 'unknown_error',
   VALIDATION_FAILED = 'validation_failed',
   SLUG_TAKEN = 'slug_taken',
+  TAXONOMY_IN_USE = 'taxonomy_in_use',
   SLUG_LOCKED = 'slug_locked',
   INVALID_CREDENTIALS = 'invalid_credentials',
   TOO_MANY_ATTEMPTS = 'too_many_attempts',

@@ -6,6 +6,7 @@ import Icon from '@/components/atoms/icon'
 import Skeleton from '@/components/atoms/skeleton'
 import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
+import TaxonomyDeleteDialog from '@/components/organisms/taxonomy-delete-dialog'
 import TaxonomyFormDialog from '@/components/organisms/taxonomy-form-dialog'
 
 import { useTaxonomyClientPageAction } from './client-page-action'
@@ -59,9 +60,19 @@ export default function TaxonomyClientPage() {
                     {row.detail}
                   </td>
                   <td>
-                    <button type="button" className={styles.edit} {...row.editProps}>
-                      <Icon path={IconPath.PENCIL} />
+                    <button type="button" className={styles.trigger} {...row.triggerProps}>
+                      <Icon path={IconPath.MORE} />
                     </button>
+                    <div id={row.menuId} popover="auto" className={styles.menu} {...row.menuProps}>
+                      <button type="button" className={styles.item} {...row.editProps}>
+                        <Icon path={IconPath.PENCIL} />
+                        {TaxonomyLabel.EDIT}
+                      </button>
+                      <button type="button" className={styles.remove} {...row.deleteProps}>
+                        <Icon path={IconPath.TRASH} />
+                        {TaxonomyLabel.DELETE}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -90,6 +101,7 @@ export default function TaxonomyClientPage() {
         </div>
       </div>
       <TaxonomyFormDialog key={action.dialogKey} {...action.dialogProps} />
+      <TaxonomyDeleteDialog {...action.deleteDialogProps} />
       <ToastMessage
         message={action.notice}
         variant={ToastVariant.SUCCESS}

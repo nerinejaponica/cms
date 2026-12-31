@@ -7,6 +7,7 @@ import { TaxonomyKind } from '@/common/constants/taxonomy'
 import { ApiError } from '@/common/models/api-error'
 import type { Artist, Source, Tag, TaxonomyItem } from '@/common/models/taxonomy'
 import { useSession } from '@/components/atoms/session-provider/action'
+import type { TaxonomyRemoval } from '@/components/organisms/taxonomy-delete-dialog/action'
 import type { TaxonomyTarget } from '@/components/organisms/taxonomy-form-dialog/action'
 import { listArtists, listSources, listTags } from '@/data/taxonomy/taxonomy-api'
 import { toErrorMessage } from '@/utils/error-message'
@@ -48,6 +49,7 @@ export function useTaxonomyClientPageAction() {
 
   const [target, setTarget] = useState<TaxonomyTarget | null>(null)
   const [dialogKey, setDialogKey] = useState(0)
+  const [removal, setRemoval] = useState<TaxonomyRemoval | null>(null)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -98,6 +100,16 @@ export function useTaxonomyClientPageAction() {
   const onDialogClose = useCallback(() => setTarget(null), [])
   const onNoticeClose = useCallback(() => setNotice(''), [])
 
+  const onDeleted = (deletedKind: TaxonomyKind, id: number) => {
+    setLists((current) => {
+      const items: TaxonomyItem[] = current[deletedKind]
+
+      return { ...current, [deletedKind]: items.filter((item) => item.id !== id) }
+    })
+  }
+
+  const onDeleteClose = useCallback(() => setRemoval(null), [])
+
   function openDialog(next: TaxonomyTarget) {
     setDialogKey((current) => current + 1)
     setTarget(next)
@@ -109,13 +121,31 @@ export function useTaxonomyClientPageAction() {
     [TaxonomyKind.TAGS]: lists.tags.map(toTagRow),
   }
   const items: TaxonomyItem[] = lists[kind]
-  const rows = rowsByKind[kind].map((row) => ({
-    ...row,
-    editProps: {
-      'aria-label': `${TaxonomyLabel.EDIT} ${row.name}`,
-      onClick: () => openDialog({ kind, item: items.find((item) => item.id === row.id) }),
-    },
-  }))
+  const rows = rowsByKind[kind].map((row) => {
+    const menuId = `taxonomy-actions-${kind}-${row.id}`
+    const hideMenu = { popoverTarget: menuId, popoverTargetAction: 'hide' as const }
+
+    return {
+      ...row,
+      menuId,
+      triggerProps: {
+        popoverTarget: menuId,
+        'aria-label': `${TaxonomyLabel.ACTION} ${row.name}`,
+        style: { anchorName: `--${menuId}` },
+      },
+      menuProps: { style: { positionAnchor: `--${menuId}` } },
+      editProps: {
+        ...hideMenu,
+        'aria-label': `${TaxonomyLabel.EDIT} ${row.name}`,
+        onClick: () => openDialog({ kind, item: items.find((item) => item.id === row.id) }),
+      },
+      deleteProps: {
+        ...hideMenu,
+        'aria-label': `${TaxonomyLabel.DELETE} ${row.name}`,
+        onClick: () => setRemoval({ kind, id: row.id, name: row.name }),
+      },
+    }
+  })
 
   let title: string = TaxonomyLabel.EMPTY
   let description = TaxonomyLabel.EMPTY_DESCRIPTION
@@ -141,6 +171,7 @@ export function useTaxonomyClientPageAction() {
     addProps: { disabled: loading || loadError !== '', onClick: () => openDialog({ kind }) },
     dialogKey,
     dialogProps: { target, onClose: onDialogClose, onSaved },
+    deleteDialogProps: { removal, onClose: onDeleteClose, onDeleted },
     notice,
     onNoticeClose,
     rows,

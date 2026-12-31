@@ -8,6 +8,8 @@ import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
 import App from '@/app'
 import {
   mockArtists,
+  mockArtistDeleteKey,
+  mockInUseMessage,
   mockArtistCreateKey,
   mockArtistsKey,
   mockEmptyList,
@@ -120,7 +122,10 @@ test('keeps the slug of an edited source and shows a taken slug under it', async
   await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.SOURCES }))
 
   await userEvent.click(
-    screen.getByRole('button', { name: `${TaxonomyLabel.EDIT} ${mockSources.data[0].name_ja}` }),
+    screen.getByRole('button', {
+      name: `${TaxonomyLabel.EDIT} ${mockSources.data[0].name_ja}`,
+      hidden: true,
+    }),
   )
   await userEvent.type(screen.getByLabelText(TaxonomyLabel.NAME_ROMAJI), 'Ai')
   expect(screen.getByLabelText(TaxonomyLabel.SLUG)).toHaveValue(mockSources.data[0].slug)
@@ -131,4 +136,40 @@ test('keeps the slug of an edited source and shows a taken slug under it', async
       mockSlugTakenMessage,
     ),
   )
+})
+
+async function confirmArtistDelete() {
+  await userEvent.click(
+    await screen.findByRole('button', {
+      name: `${TaxonomyLabel.DELETE} ${mockArtists.data[0].name_ja}`,
+      hidden: true,
+    }),
+  )
+  await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.DELETE }))
+}
+
+test('deletes an artist after confirmation', async () => {
+  renderTaxonomy({
+    [mockArtistDeleteKey]: () => new Response(null, { status: HttpStatusCode.NO_CONTENT }),
+  })
+
+  await confirmArtistDelete()
+
+  expect(await screen.findByText(TaxonomyLabel.DELETED)).toBeVisible()
+  expect(screen.queryByText(mockArtists.data[0].name_ja)).not.toBeInTheDocument()
+})
+
+test('keeps an artist that a song still uses and says why', async () => {
+  renderTaxonomy({
+    [mockArtistDeleteKey]: () =>
+      jsonResponse(
+        { error: { code: ApiErrorCode.TAXONOMY_IN_USE, message: mockInUseMessage } },
+        HttpStatusCode.CONFLICT,
+      ),
+  })
+
+  await confirmArtistDelete()
+
+  expect(await screen.findByText(mockInUseMessage)).toBeVisible()
+  expect(screen.getByRole('cell', { name: new RegExp(mockArtists.data[0].name_ja) })).toBeVisible()
 })
