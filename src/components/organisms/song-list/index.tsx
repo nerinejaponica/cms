@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { IconPath } from '@/common/constants/icon-path'
+import { LyricsLabel } from '@/common/constants/label/lyrics'
 import { SongLabel } from '@/common/constants/label/songs'
 import type { SongStatus } from '@/common/constants/song-status'
 import type { Song } from '@/common/models/song'
@@ -67,6 +68,10 @@ export default function SongList({
                   <Link className={styles.item} {...row.editProps}>
                     <Icon path={IconPath.PENCIL} />
                     {SongLabel.EDIT}
+                  </Link>
+                  <Link className={styles.item} {...row.lyricsProps}>
+                    <Icon path={IconPath.LYRICS} />
+                    {LyricsLabel.TITLE}
                   </Link>
                   <button type="button" className={styles.delete} {...row.deleteProps}>
                     <Icon path={IconPath.TRASH} />

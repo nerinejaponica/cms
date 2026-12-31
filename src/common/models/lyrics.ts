@@ -38,7 +38,19 @@ export type LyricsIssue = {
   message: string
 }
 
+export type StanzaErrors = {
+  japanese: string
+  translation: string
+}
+
 export type SavedLyrics = LyricsInput & {
   id: number
   warnings: LyricsIssue[]
+}
+
+export type StanzaForm = {
+  key: number
+  japanese: string
+  romaji: string
+  translation: string
 }

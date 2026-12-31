@@ -1,6 +1,7 @@
 import { generatePath } from 'react-router'
 
 import { RoutePath } from '@/common/constants/route-path'
+import { LyricsLabel } from '@/common/constants/label/lyrics'
 import { SongLabel } from '@/common/constants/label/songs'
 import { Skeleton } from '@/common/constants/skeleton'
 import { SongStatus } from '@/common/constants/song-status'
@@ -40,6 +41,10 @@ export function getSongListAction(songs: Song[], loading: boolean, onDelete: (so
       editProps: {
         to: generatePath(RoutePath.SONG_EDIT, { id: String(song.id) }),
         'aria-label': `${SongLabel.EDIT} ${song.title_ja}`,
+      },
+      lyricsProps: {
+        to: generatePath(RoutePath.SONG_LYRICS, { id: String(song.id) }),
+        'aria-label': `${LyricsLabel.TITLE} ${song.title_ja}`,
       },
       deleteProps: {
         hidden: song.status !== SongStatus.DRAFT,
