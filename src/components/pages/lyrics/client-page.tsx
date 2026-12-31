@@ -54,7 +54,11 @@ export default function LyricsClientPage() {
           <button type="button" className={styles.add} onClick={action.onAddStanza}>
             {LyricsLabel.ADD_STANZA}
           </button>
-          <LyricsFootnotes footnotes={action.footnotes} onChange={action.onFootnotesChange} />
+          <LyricsFootnotes
+            footnotes={action.footnotes}
+            lastId={action.lastFootnoteId}
+            onChange={action.onFootnotesChange}
+          />
         </div>
         <LyricsPreview
           stanzas={action.stanzas}

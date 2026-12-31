@@ -78,14 +78,16 @@ function toStanza(form: StanzaForm): LyricsStanza {
   return { lines, translations: [...translations, ...untranslated] }
 }
 
+export function withoutBlankStanzas(forms: StanzaForm[]) {
+  return forms.filter(({ japanese, romaji, translation }) =>
+    [japanese, romaji, translation].some((text) => text.trim() !== ''),
+  )
+}
+
 export function toStanzas(forms: StanzaForm[]): LyricsStanza[] {
   return forms.map(toStanza)
 }
 
-export function createFootnote(footnotes: Footnote[]): Footnote {
-  const used = new Set(footnotes.map((footnote) => footnote.id))
-  let id = 1
-  while (used.has(id)) id += 1
-
-  return { id, text: '' }
+export function toLastFootnoteId(footnotes: Footnote[], previous = 0) {
+  return Math.max(previous, ...footnotes.map((footnote) => footnote.id))
 }

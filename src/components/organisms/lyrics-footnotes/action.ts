@@ -1,11 +1,12 @@
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, KeyboardEvent } from 'react'
 
 import { LyricsLabel } from '@/common/constants/label/lyrics'
 import type { Footnote } from '@/common/models/lyrics'
-import { createFootnote } from '@/utils/lyrics-form'
+import { toLastFootnoteId } from '@/utils/lyrics-form'
 
 export function getLyricsFootnotesAction(
   footnotes: Footnote[],
+  lastId: number,
   onChange: (footnotes: Footnote[]) => void,
 ) {
   function update(id: number, text: string) {
@@ -15,6 +16,12 @@ export function getLyricsFootnotesAction(
       return { id, text }
     })
     onChange(next)
+  }
+
+  function keepFormOpen(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+
+    event.preventDefault()
   }
 
   return {
@@ -28,6 +35,7 @@ export function getLyricsFootnotesAction(
           value: footnote.text,
           placeholder: LyricsLabel.FOOTNOTE_PLACEHOLDER,
           'aria-label': label,
+          onKeyDown: keepFormOpen,
           onChange: (event: ChangeEvent<HTMLInputElement>) =>
             update(footnote.id, event.currentTarget.value),
         },
@@ -37,6 +45,7 @@ export function getLyricsFootnotesAction(
         },
       }
     }),
-    onAdd: () => onChange([...footnotes, createFootnote(footnotes)]),
+    onAdd: () =>
+      onChange([...footnotes, { id: toLastFootnoteId(footnotes, lastId) + 1, text: '' }]),
   }
 }

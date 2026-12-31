@@ -255,3 +255,57 @@ test('shows where the page is and links back to the list and the song', async ()
   )
   expect(breadcrumb.getByText(LyricsLabel.TITLE)).toHaveAttribute('aria-current', 'page')
 })
+
+test('leaves an empty stanza out of what is saved', async () => {
+  const fetchMock = renderLyrics({ [mockLyricsKey]: () => jsonResponse(mockSavedLyrics) })
+  await screen.findByLabelText(firstLine)
+
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.ADD_STANZA }))
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.SAVE }))
+
+  await waitFor(() => expect(sentBody(fetchMock).lyrics).toEqual(mockSong.lyrics))
+})
+
+test('does not save when Enter is pressed in a footnote', async () => {
+  const fetchMock = renderLyrics({})
+  await screen.findByLabelText(firstLine)
+
+  await userEvent.type(screen.getByLabelText(`${LyricsLabel.FOOTNOTES} 1`), '{Enter}')
+
+  expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
+})
+
+test('does not reuse the number of a removed footnote', async () => {
+  renderLyrics({})
+  await screen.findByLabelText(firstLine)
+
+  await userEvent.click(
+    screen.getByRole('button', { name: `${LyricsLabel.REMOVE} ${LyricsLabel.FOOTNOTES} 1` }),
+  )
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.ADD_FOOTNOTE }))
+
+  expect(screen.getByLabelText(`${LyricsLabel.FOOTNOTES} 2`)).toBeInTheDocument()
+})
+
+test('drops an old save error once a stanza changes', async () => {
+  renderLyrics({
+    [mockLyricsKey]: () =>
+      jsonResponse(
+        {
+          error: {
+            code: ApiErrorCode.VALIDATION_FAILED,
+            message: mockInvalidMessage,
+            details: { lyrics: mockIssues },
+          },
+        },
+        HttpStatusCode.UNPROCESSABLE_ENTITY,
+      ),
+  })
+  await screen.findByLabelText(firstLine)
+  await userEvent.click(screen.getByRole('button', { name: LyricsLabel.SAVE }))
+  expect(await screen.findByText(mockIssues[2].message)).toBeVisible()
+
+  await userEvent.type(screen.getByLabelText(firstLine), mockSecondLine)
+
+  expect(screen.queryByText(mockIssues[2].message)).not.toBeInTheDocument()
+})
