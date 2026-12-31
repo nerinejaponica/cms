@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
@@ -8,13 +8,17 @@ import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
 import App from '@/app'
 import {
   mockArtists,
+  mockArtistCreateKey,
   mockArtistsKey,
   mockEmptyList,
   mockMeKey,
+  mockNewArtist,
   mockServerMessage,
   mockSession,
+  mockSlugTakenMessage,
   mockSources,
   mockSourcesKey,
+  mockSourceUpdateKey,
   mockTagsKey,
   mockTaxonomyPath,
 } from '@tests/components/pages/taxonomy/__fixtures__'
@@ -31,15 +35,16 @@ function renderTaxonomy(extra: Record<string, () => Response> = {}) {
     [mockTagsKey]: () => jsonResponse(mockEmptyList),
     ...extra,
   }
-  vi.stubGlobal(
-    'fetch',
-    vi.fn<typeof fetch>(async (input) => routes[`GET ${String(input)}`]()),
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) =>
+    routes[`${init?.method ?? 'GET'} ${String(input)}`](),
   )
+  vi.stubGlobal('fetch', fetchMock)
   render(
     <MemoryRouter initialEntries={[mockTaxonomyPath]}>
       <App />
     </MemoryRouter>,
   )
+  return fetchMock
 }
 
 test('lists the artists first', async () => {
@@ -56,7 +61,7 @@ test('switches to the sources and shows their kind', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.SOURCES }))
 
-  expect(screen.getByText(mockSources.data[0].kind)).toBeVisible()
+  expect(screen.getByRole('cell', { name: mockSources.data[0].kind })).toBeVisible()
   expect(screen.queryByText(mockArtists.data[0].name_ja)).not.toBeInTheDocument()
 })
 
@@ -79,4 +84,51 @@ test('explains when the lists cannot be loaded', async () => {
   })
 
   expect(await screen.findByText(mockServerMessage)).toBeVisible()
+})
+
+test('adds an artist with a slug made from the romaji', async () => {
+  const fetchMock = renderTaxonomy({
+    [mockArtistCreateKey]: () => jsonResponse(mockNewArtist),
+  })
+  await screen.findByText(mockArtists.data[0].name_ja)
+
+  await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.ADD_ARTIST }))
+  await userEvent.type(screen.getByLabelText(TaxonomyLabel.NAME_JA), mockNewArtist.name_ja)
+  await userEvent.type(screen.getByLabelText(TaxonomyLabel.NAME_ROMAJI), mockNewArtist.name_romaji)
+  expect(screen.getByLabelText(TaxonomyLabel.SLUG)).toHaveValue(mockNewArtist.slug)
+  await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.SAVE }))
+
+  expect(await screen.findByText(TaxonomyLabel.SAVED)).toBeVisible()
+  expect(screen.getByText(mockNewArtist.name_ja)).toBeVisible()
+  const body = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')?.[1]?.body
+  expect(JSON.parse(String(body))).toEqual({
+    slug: mockNewArtist.slug,
+    name_ja: mockNewArtist.name_ja,
+    name_romaji: mockNewArtist.name_romaji,
+  })
+})
+
+test('keeps the slug of an edited source and shows a taken slug under it', async () => {
+  renderTaxonomy({
+    [mockSourceUpdateKey]: () =>
+      jsonResponse(
+        { error: { code: ApiErrorCode.SLUG_TAKEN, message: mockSlugTakenMessage } },
+        HttpStatusCode.CONFLICT,
+      ),
+  })
+  await screen.findByText(mockArtists.data[0].name_ja)
+  await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.SOURCES }))
+
+  await userEvent.click(
+    screen.getByRole('button', { name: `${TaxonomyLabel.EDIT} ${mockSources.data[0].name_ja}` }),
+  )
+  await userEvent.type(screen.getByLabelText(TaxonomyLabel.NAME_ROMAJI), 'Ai')
+  expect(screen.getByLabelText(TaxonomyLabel.SLUG)).toHaveValue(mockSources.data[0].slug)
+  await userEvent.click(screen.getByRole('button', { name: TaxonomyLabel.SAVE }))
+
+  await waitFor(() =>
+    expect(screen.getByLabelText(TaxonomyLabel.SLUG)).toHaveAccessibleDescription(
+      mockSlugTakenMessage,
+    ),
+  )
 })

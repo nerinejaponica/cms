@@ -12,3 +12,12 @@ export const mockSources = {
 }
 export const mockEmptyList = { data: [] }
 export const mockServerMessage = 'Terjadi kesalahan di server.'
+export const mockArtistCreateKey = 'POST /api/admin/artists'
+export const mockSourceUpdateKey = 'PUT /api/admin/sources/2'
+export const mockSlugTakenMessage = 'Slug sudah dipakai sumber lain.'
+export const mockNewArtist = {
+  id: 3,
+  slug: 'ikimono-gakari',
+  name_ja: 'いきものがかり',
+  name_romaji: 'Ikimono Gakari',
+}

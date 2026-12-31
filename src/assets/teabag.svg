@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112">
+  <path fill="none" stroke="#8a6bb0" stroke-width="2" stroke-linecap="round" d="M53 34C38 8 12 30 15 72"/>
+  <clipPath id="pouch">
+    <path transform="translate(74 57) rotate(-40) scale(.82)" d="M-18-40h36l12 14v58q0 8-8 8h-44q-8 0-8-8v-58z"/>
+  </clipPath>
+  <path fill="#ece9f6" transform="translate(74 57) rotate(-40) scale(.95)" d="M-18-40h36l12 14v58q0 8-8 8h-44q-8 0-8-8v-58z"/>
+  <g clip-path="url(#pouch)">
+    <path fill="#2e2f66" d="M20 52h100v60H20Z"/>
+    <path fill="#4f4a8f" d="M30 92C52 68 70 92 86 74s24-10 34-18v22C104 80 98 96 82 98s-30-8-52 8Z"/>
+    <path fill="#8a6bb0" d="M40 92c18-16 30 0 44-12s18-12 30-16c-6 8-14 14-24 22s-28 0-50 6Z"/>
+    <path fill="#d98fb4" d="M56 89c10-6 16 1 26-6s12-10 20-12c-5 7-11 12-19 16s-17-1-27 2Z"/>
+    <ellipse cx="76" cy="52" rx="46" ry="4" fill="#6f6aa8"/>
+    <g fill="#fff"><circle cx="50" cy="66" r="1"/><circle cx="58" cy="74" r="0.8"/><circle cx="66" cy="66" r="0.7"/><circle cx="73" cy="95" r="1"/><circle cx="84" cy="62" r="1.2"/><circle cx="92" cy="80" r="0.9"/><circle cx="102" cy="68" r="0.8"/><circle cx="78" cy="72" r="0.7"/><circle cx="57" cy="83" r="0.9"/><circle cx="96" cy="61" r="0.7"/><circle cx="68" cy="101" r="0.8"/><circle cx="86" cy="92" r="0.7"/><circle cx="107" cy="75" r="1"/></g>
+    <g>
+      <g transform="translate(68 74) rotate(-25)"><path fill="#fff" d="M0-10a10 10 0 0 1 0 20Z"/><g fill="#ece9f6"><circle cx="4" cy="-3" r="2"/><circle cx="3" cy="4" r="1.400"/></g></g>
+      <path fill="#f6d58e" d="M92 60.5Q93.21 64.79 97.5 66Q93.21 67.21 92 71.5Q90.79 67.21 86.5 66Q90.79 64.79 92 60.5Z"/>
+      <path fill="#f6d58e" d="M54 58.5Q54.77 61.23 57.5 62Q54.77 62.77 54 65.5Q53.23 62.77 50.5 62Q53.23 61.23 54 58.5Z"/>
+    </g>
+  </g>
+  <circle cx="54" cy="35" r="3" fill="#fff"/>
+  <path fill="#cfc8e8" d="M8 70h15l5 5v17l-5 5H8l-5-5V75Z"/>
+  <path fill="#2e2f66" d="M15.5 75.5Q17.26 81.74 23.5 83.5Q17.26 85.26 15.5 91.5Q13.74 85.26 7.5 83.5Q13.74 81.74 15.5 75.5Z"/>
+</svg>

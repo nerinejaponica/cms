@@ -1,7 +1,12 @@
 import marker from '@/assets/marker.svg'
+import { IconPath } from '@/common/constants/icon-path'
 import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
+import { ToastVariant } from '@/common/constants/toast'
+import Icon from '@/components/atoms/icon'
 import Skeleton from '@/components/atoms/skeleton'
+import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
+import TaxonomyFormDialog from '@/components/organisms/taxonomy-form-dialog'
 
 import { useTaxonomyClientPageAction } from './client-page-action'
 import styles from './styles.module.css'
@@ -15,6 +20,11 @@ export default function TaxonomyClientPage() {
         <h1>{TaxonomyLabel.TITLE}</h1>
         <img className={styles.marker} src={marker} alt="" />
       </header>
+      <div className={styles.toolbar}>
+        <button type="button" className={styles.add} {...action.addProps}>
+          {action.addLabel}
+        </button>
+      </div>
       <div {...action.folderProps}>
         <div className={styles.tabs}>
           {action.tabs.map((tab) => (
@@ -32,6 +42,7 @@ export default function TaxonomyClientPage() {
                 <th scope="col" className={styles.kind} {...action.kindColumnProps}>
                   {TaxonomyLabel.KIND}
                 </th>
+                <th scope="col" className={styles.action} aria-label={TaxonomyLabel.ACTION} />
               </tr>
             </thead>
             <tbody>
@@ -46,6 +57,11 @@ export default function TaxonomyClientPage() {
                   <td className={styles.muted}>{row.slug}</td>
                   <td className={styles.kind} {...action.kindColumnProps}>
                     {row.detail}
+                  </td>
+                  <td>
+                    <button type="button" className={styles.edit} {...row.editProps}>
+                      <Icon path={IconPath.PENCIL} />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -62,6 +78,7 @@ export default function TaxonomyClientPage() {
                   <td className={styles.kind} {...action.kindColumnProps}>
                     <Skeleton className={styles.line} />
                   </td>
+                  <td />
                 </tr>
               ))}
             </tbody>
@@ -72,6 +89,12 @@ export default function TaxonomyClientPage() {
           <EmptyState {...action.emptyProps} />
         </div>
       </div>
+      <TaxonomyFormDialog key={action.dialogKey} {...action.dialogProps} />
+      <ToastMessage
+        message={action.notice}
+        variant={ToastVariant.SUCCESS}
+        onClose={action.onNoticeClose}
+      />
     </main>
   )
 }
