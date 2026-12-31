@@ -13,7 +13,13 @@ import { useSession } from '@/components/atoms/session-provider/action'
 import { getSongLyrics, updateSongLyrics } from '@/data/songs/songs-api'
 import { toErrorMessage } from '@/utils/error-message'
 import { toLyricsErrors } from '@/utils/lyrics-issues'
-import { createStanzaForm, toStanzaForms, toStanzas } from '@/utils/lyrics-form'
+import {
+  createStanzaForm,
+  toLastFootnoteId,
+  toStanzaForms,
+  toStanzas,
+  withoutBlankStanzas,
+} from '@/utils/lyrics-form'
 
 export function useLyricsClientPageAction() {
   const { id } = useParams()
@@ -23,6 +29,7 @@ export function useLyricsClientPageAction() {
   const [schemaVersion, setSchemaVersion] = useState(1)
   const [stanzas, setStanzas] = useState<StanzaForm[]>([])
   const [footnotes, setFootnotes] = useState<Footnote[]>([])
+  const [lastFootnoteId, setLastFootnoteId] = useState(0)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -42,11 +49,11 @@ export function useLyricsClientPageAction() {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
   }, [stanzaErrors])
 
-  function showSaveError(error: unknown) {
+  function showSaveError(error: unknown, sent: StanzaForm[]) {
     setToast({ message: toErrorMessage(error), variant: ToastVariant.ERROR })
     if (!(error instanceof ApiError)) return
 
-    const { byStanza, general } = toLyricsErrors(error.details, stanzas)
+    const { byStanza, general } = toLyricsErrors(error.details, sent)
     focusInvalid.current = true
     setView(LyricsView.EDIT)
     setStanzaErrors(byStanza)
@@ -63,6 +70,7 @@ export function useLyricsClientPageAction() {
         setSchemaVersion(song.lyrics.schemaVersion)
         setStanzas(toStanzaForms(song.lyrics))
         setFootnotes(song.footnotes)
+        setLastFootnoteId(toLastFootnoteId(song.footnotes))
       } catch (error) {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
@@ -89,8 +97,10 @@ export function useLyricsClientPageAction() {
     setGeneralErrors([])
     setWarnings([])
 
+    const sent = withoutBlankStanzas(stanzas)
+
     try {
-      const lyrics = { schemaVersion, stanzas: toStanzas(stanzas) }
+      const lyrics = { schemaVersion, stanzas: toStanzas(sent) }
       const saved = await updateSongLyrics(songId, { lyrics, footnotes })
       setWarnings(saved.warnings.map((warning) => warning.message))
       setToast({ message: LyricsLabel.SAVED, variant: ToastVariant.SUCCESS })
@@ -100,13 +110,19 @@ export function useLyricsClientPageAction() {
         return
       }
 
-      showSaveError(error)
+      showSaveError(error, sent)
     }
 
     setSaving(false)
   }
 
+  function clearResults() {
+    setGeneralErrors([])
+    setWarnings([])
+  }
+
   const onStanzaChange = (next: StanzaForm) => {
+    clearResults()
     setStanzaErrors((current) => ({ ...current, [next.key]: { japanese: '', translation: '' } }))
     setStanzas((current) =>
       current.map((stanza) => {
@@ -118,12 +134,13 @@ export function useLyricsClientPageAction() {
   }
 
   const onStanzaRemove = (key: number) => {
+    clearResults()
     setStanzas((current) => current.filter((stanza) => stanza.key !== key))
   }
 
   const onFootnotesChange = (next: Footnote[]) => {
-    setGeneralErrors([])
-    setWarnings([])
+    clearResults()
+    setLastFootnoteId((current) => toLastFootnoteId(next, current))
     setFootnotes(next)
   }
 
@@ -157,6 +174,7 @@ export function useLyricsClientPageAction() {
     stanzaErrors,
     generalErrors: generalErrors.map((message) => ({ key: message, message })),
     footnotes,
+    lastFootnoteId,
     onFootnotesChange,
     warningsProps: { hidden: warnings.length === 0 },
     warnings: warnings.map((message) => ({ key: message, message })),

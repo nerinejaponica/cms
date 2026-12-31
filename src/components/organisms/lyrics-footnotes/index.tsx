@@ -9,11 +9,12 @@ import styles from './styles.module.css'
 
 export type LyricsFootnotesProps = {
   footnotes: Footnote[]
+  lastId: number
   onChange: (footnotes: Footnote[]) => void
 }
 
-export default function LyricsFootnotes({ footnotes, onChange }: LyricsFootnotesProps) {
-  const action = getLyricsFootnotesAction(footnotes, onChange)
+export default function LyricsFootnotes({ footnotes, lastId, onChange }: LyricsFootnotesProps) {
+  const action = getLyricsFootnotesAction(footnotes, lastId, onChange)
 
   return (
     <section className={styles.footnotes} aria-label={LyricsLabel.FOOTNOTES}>
