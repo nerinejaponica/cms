@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
 
-import { IconPath } from '@/common/constants/icon-path'
+import rabbit from '@/assets/rabbit.svg'
 import { LyricsLabel } from '@/common/constants/label/lyrics'
 import { SongLabel } from '@/common/constants/label/songs'
 import { RoutePath } from '@/common/constants/route-path'
 import Button from '@/components/atoms/button'
-import Icon from '@/components/atoms/icon'
 import ToastMessage from '@/components/atoms/toast'
+import Breadcrumb from '@/components/molecules/breadcrumb'
 import EmptyState from '@/components/molecules/empty-state'
 import LyricsFootnotes from '@/components/organisms/lyrics-footnotes'
 import LyricsPreview from '@/components/organisms/lyrics-preview'
@@ -22,13 +22,8 @@ export default function LyricsClientPage() {
   return (
     <main className={styles.content}>
       <header className={styles.heading}>
-        <Link className={styles.back} to={RoutePath.SONGS} aria-label={SongLabel.BACK}>
-          <Icon path={IconPath.CHEVRON_LEFT} />
-        </Link>
-        <div>
-          <p className={styles.eyebrow}>{LyricsLabel.TITLE}</p>
-          <h1 {...action.titleProps}>{action.title}</h1>
-        </div>
+        <h1>{LyricsLabel.TITLE}</h1>
+        <Breadcrumb {...action.breadcrumbProps} />
       </header>
       <SongFormSkeleton {...action.loadingProps} />
       <EmptyState {...action.failedProps} />
@@ -40,6 +35,7 @@ export default function LyricsClientPage() {
           <button type="button" className={styles.tab} {...action.previewTabProps}>
             {LyricsLabel.PREVIEW}
           </button>
+          <img className={styles.rabbit} src={rabbit} alt="" />
         </div>
         <p className={styles.empty} {...action.emptyProps}>
           {LyricsLabel.EMPTY_HINT}

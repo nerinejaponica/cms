@@ -1,9 +1,10 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router'
 
 import { ApiErrorCode } from '@/common/constants/api-error-code'
 import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { NavigationLabel } from '@/common/constants/label/navigation'
 import { SongLabel } from '@/common/constants/label/songs'
 import App from '@/app'
 import {
@@ -144,7 +145,8 @@ test('stays away from the list when a save finishes after leaving the form', asy
   renderAt(mockCreatePath, { [mockCreateKey]: () => save })
   await fillRequired()
   await userEvent.click(screen.getByRole('button', { name: SongLabel.SAVE }))
-  await userEvent.click(screen.getByRole('link', { name: SongLabel.BACK }))
+  const breadcrumb = screen.getByRole('navigation', { name: NavigationLabel.BREADCRUMB })
+  await userEvent.click(within(breadcrumb).getByRole('link', { name: SongLabel.TITLE }))
 
   await act(async () => respond(jsonResponse(mockSong)))
 

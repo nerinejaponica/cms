@@ -3,7 +3,6 @@ export enum SongLabel {
   ADD = 'Tambah lagu',
   EDIT = 'Ubah',
   EDIT_TITLE = 'Ubah lagu',
-  BACK = 'Kembali ke daftar lagu',
   SAVE = 'Simpan',
   SAVING = 'Menyimpan...',
   SAVED = 'Lagu disimpan',

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { generatePath, useParams } from 'react-router'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { LyricsLabel } from '@/common/constants/label/lyrics'
+import { SongLabel } from '@/common/constants/label/songs'
 import { LyricsView } from '@/common/constants/lyrics-view'
+import { RoutePath } from '@/common/constants/route-path'
 import { ToastVariant } from '@/common/constants/toast'
 import { ApiError } from '@/common/models/api-error'
 import type { Footnote, StanzaErrors, StanzaForm } from '@/common/models/lyrics'
@@ -129,19 +131,28 @@ export function useLyricsClientPageAction() {
 
   const onToastClose = useCallback(() => setToast((current) => ({ ...current, message: '' })), [])
 
-  let title: string = LyricsLabel.TITLE
-  let titleLang: string | undefined
+  let songCrumb: string = SongLabel.EDIT_TITLE
+  let songLang: string | undefined
   if (songTitle !== '') {
-    title = songTitle
-    titleLang = 'ja'
+    songCrumb = songTitle
+    songLang = 'ja'
   }
 
   let submitLabel = LyricsLabel.SAVE
   if (saving) submitLabel = LyricsLabel.SAVING
 
   return {
-    title,
-    titleProps: { lang: titleLang },
+    breadcrumbProps: {
+      links: [
+        { to: RoutePath.SONGS, label: SongLabel.TITLE },
+        {
+          to: generatePath(RoutePath.SONG_EDIT, { id: String(songId) }),
+          label: songCrumb,
+          lang: songLang,
+        },
+      ],
+      current: LyricsLabel.TITLE,
+    },
     stanzas,
     stanzaErrors,
     generalErrors: generalErrors.map((message) => ({ key: message, message })),
