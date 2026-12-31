@@ -42,3 +42,7 @@ export const mockIssues = [
   { path: 'stanzas[0].translations', message: 'total span 1 tidak sama dengan jumlah baris 2' },
   { path: 'footnotes', message: 'penanda [^2] dipakai tapi tidak ada di footnotes' },
 ]
+export const mockWarning = {
+  path: 'footnotes[0]',
+  message: 'catatan kaki 1 ada di footnotes tapi tidak dipakai',
+}

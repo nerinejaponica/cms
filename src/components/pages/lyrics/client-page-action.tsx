@@ -29,6 +29,7 @@ export function useLyricsClientPageAction() {
 
   const [stanzaErrors, setStanzaErrors] = useState<Record<number, StanzaErrors>>({})
   const [generalErrors, setGeneralErrors] = useState<string[]>([])
+  const [warnings, setWarnings] = useState<string[]>([])
   const formRef = useRef<HTMLFormElement>(null)
   const focusInvalid = useRef(false)
 
@@ -84,10 +85,12 @@ export function useLyricsClientPageAction() {
     setToast({ message: '', variant: ToastVariant.ERROR })
     setStanzaErrors({})
     setGeneralErrors([])
+    setWarnings([])
 
     try {
       const lyrics = { schemaVersion, stanzas: toStanzas(stanzas) }
-      await updateSongLyrics(songId, { lyrics, footnotes })
+      const saved = await updateSongLyrics(songId, { lyrics, footnotes })
+      setWarnings(saved.warnings.map((warning) => warning.message))
       setToast({ message: LyricsLabel.SAVED, variant: ToastVariant.SUCCESS })
     } catch (error) {
       if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
@@ -118,6 +121,7 @@ export function useLyricsClientPageAction() {
 
   const onFootnotesChange = (next: Footnote[]) => {
     setGeneralErrors([])
+    setWarnings([])
     setFootnotes(next)
   }
 
@@ -143,6 +147,8 @@ export function useLyricsClientPageAction() {
     generalErrors: generalErrors.map((message) => ({ key: message, message })),
     footnotes,
     onFootnotesChange,
+    warningsProps: { hidden: warnings.length === 0 },
+    warnings: warnings.map((message) => ({ key: message, message })),
     editTabProps: {
       'aria-pressed': view === LyricsView.EDIT,
       onClick: () => setView(LyricsView.EDIT),

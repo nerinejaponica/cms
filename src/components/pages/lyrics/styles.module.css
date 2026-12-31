@@ -99,6 +99,20 @@
   display: none;
 }
 
+.warnings {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e8c468;
+  border-radius: 0.5rem;
+  background: #fdf6e3;
+  color: #7a5300;
+  font-size: 0.875rem;
+}
+
+.warnings p,
+.warnings ul {
+  margin: 0;
+}
+
 .empty {
   margin: 0;
   color: #6b7790;

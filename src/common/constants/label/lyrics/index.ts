@@ -24,4 +24,5 @@ export enum LyricsLabel {
   SAVE = 'Simpan',
   SAVING = 'Menyimpan...',
   SAVED = 'Lirik disimpan',
+  WARNINGS = 'Tersimpan, tapi ada yang perlu dicek:',
 }

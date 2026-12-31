@@ -70,6 +70,14 @@ export default function LyricsClientPage() {
             <li key={error.key}>{error.message}</li>
           ))}
         </ul>
+        <div role="status" className={styles.warnings} {...action.warningsProps}>
+          <p>{LyricsLabel.WARNINGS}</p>
+          <ul>
+            {action.warnings.map((warning) => (
+              <li key={warning.key}>{warning.message}</li>
+            ))}
+          </ul>
+        </div>
         <div className={styles.actions}>
           <Link className={styles.cancel} to={RoutePath.SONGS}>
             {SongLabel.CANCEL}
