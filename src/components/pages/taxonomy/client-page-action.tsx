@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
 import { TaxonomyLabel } from '@/common/constants/label/taxonomy'
 import { Skeleton } from '@/common/constants/skeleton'
 import { TaxonomyKind } from '@/common/constants/taxonomy'
 import { ApiError } from '@/common/models/api-error'
-import type { Artist, Source, Tag } from '@/common/models/taxonomy'
+import type { Artist, Source, Tag, TaxonomyItem } from '@/common/models/taxonomy'
 import { useSession } from '@/components/atoms/session-provider/action'
+import type { TaxonomyTarget } from '@/components/organisms/taxonomy-form-dialog/action'
 import { listArtists, listSources, listTags } from '@/data/taxonomy/taxonomy-api'
 import { toErrorMessage } from '@/utils/error-message'
 
@@ -17,6 +18,12 @@ const tabs = [
   { kind: TaxonomyKind.SOURCES, label: TaxonomyLabel.SOURCES },
   { kind: TaxonomyKind.TAGS, label: TaxonomyLabel.TAGS },
 ]
+
+const addLabels = {
+  [TaxonomyKind.ARTISTS]: TaxonomyLabel.ADD_ARTIST,
+  [TaxonomyKind.SOURCES]: TaxonomyLabel.ADD_SOURCE,
+  [TaxonomyKind.TAGS]: TaxonomyLabel.ADD_TAG,
+}
 
 const skeletonRows = Array.from({ length: Skeleton.TAXONOMY_ROWS }, (_, index) => index)
 
@@ -38,6 +45,10 @@ export function useTaxonomyClientPageAction() {
   const [lists, setLists] = useState<Lists>({ artists: [], sources: [], tags: [] })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+
+  const [target, setTarget] = useState<TaxonomyTarget | null>(null)
+  const [dialogKey, setDialogKey] = useState(0)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,12 +79,43 @@ export function useTaxonomyClientPageAction() {
     return () => controller.abort()
   }, [signOut])
 
+  const onSaved = (savedKind: TaxonomyKind, saved: TaxonomyItem) => {
+    setLists((current) => {
+      const items: TaxonomyItem[] = current[savedKind]
+      let next = items.map((item) => {
+        if (item.id !== saved.id) return item
+
+        return saved
+      })
+      if (!items.some((item) => item.id === saved.id)) next = [...items, saved]
+
+      return { ...current, [savedKind]: next }
+    })
+    setTarget(null)
+    setNotice(TaxonomyLabel.SAVED)
+  }
+
+  const onDialogClose = useCallback(() => setTarget(null), [])
+  const onNoticeClose = useCallback(() => setNotice(''), [])
+
+  function openDialog(next: TaxonomyTarget) {
+    setDialogKey((current) => current + 1)
+    setTarget(next)
+  }
+
   const rowsByKind = {
     [TaxonomyKind.ARTISTS]: lists.artists.map(toArtistRow),
     [TaxonomyKind.SOURCES]: lists.sources.map(toSourceRow),
     [TaxonomyKind.TAGS]: lists.tags.map(toTagRow),
   }
-  const rows = rowsByKind[kind]
+  const items: TaxonomyItem[] = lists[kind]
+  const rows = rowsByKind[kind].map((row) => ({
+    ...row,
+    editProps: {
+      'aria-label': `${TaxonomyLabel.EDIT} ${row.name}`,
+      onClick: () => openDialog({ kind, item: items.find((item) => item.id === row.id) }),
+    },
+  }))
 
   let title: string = TaxonomyLabel.EMPTY
   let description = TaxonomyLabel.EMPTY_DESCRIPTION
@@ -95,6 +137,12 @@ export function useTaxonomyClientPageAction() {
       },
     })),
     folderProps: { 'data-kind': kind },
+    addLabel: addLabels[kind],
+    addProps: { disabled: loading || loadError !== '', onClick: () => openDialog({ kind }) },
+    dialogKey,
+    dialogProps: { target, onClose: onDialogClose, onSaved },
+    notice,
+    onNoticeClose,
     rows,
     kindColumnProps: { hidden: kind !== TaxonomyKind.SOURCES },
     skeletonRows,
