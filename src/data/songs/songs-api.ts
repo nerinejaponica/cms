@@ -1,6 +1,7 @@
 import { ApiPath } from '@/common/constants/api-path'
 import type { LyricsInput, SavedLyrics, SongLyrics } from '@/common/models/lyrics'
 import type { SongDetail, SongInput, SongPage, SongQuery } from '@/common/models/song'
+import type { SongRelations, SongRelationsInput } from '@/common/models/taxonomy'
 import { apiClient } from '@/utils/api-client'
 
 export function listSongs(query: SongQuery = {}, signal?: AbortSignal) {
@@ -36,4 +37,12 @@ export function getSongLyrics(id: number, signal?: AbortSignal) {
 
 export function updateSongLyrics(id: number, input: LyricsInput, signal?: AbortSignal) {
   return apiClient.put<SavedLyrics>(`${ApiPath.ADMIN_SONGS}/${id}/lyrics`, input, signal)
+}
+
+export function getSongRelations(id: number, signal?: AbortSignal) {
+  return apiClient.get<SongRelations & { title_ja: string }>(`${ApiPath.ADMIN_SONGS}/${id}`, signal)
+}
+
+export function updateSongRelations(id: number, input: SongRelationsInput, signal?: AbortSignal) {
+  return apiClient.put<SongRelations>(`${ApiPath.ADMIN_SONGS}/${id}/relations`, input, signal)
 }

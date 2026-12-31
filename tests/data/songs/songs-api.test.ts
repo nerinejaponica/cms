@@ -5,14 +5,19 @@ import {
   deleteSong,
   getSong,
   getSongLyrics,
+  getSongRelations,
   listSongs,
   updateSong,
   updateSongLyrics,
+  updateSongRelations,
 } from '@/data/songs/songs-api'
 import {
   mockCursor,
   mockLyricsInput,
   mockLyricsUrl,
+  mockRelations,
+  mockRelationsInput,
+  mockRelationsUrl,
   mockSavedLyrics,
   mockSongLyrics,
   mockPublishedMessage,
@@ -138,4 +143,23 @@ test('updateSongLyrics replaces the lyrics and returns the warnings', async () =
   expect(url).toBe(mockLyricsUrl)
   expect(init?.method).toBe('PUT')
   expect(init?.body).toBe(JSON.stringify(mockLyricsInput))
+})
+
+test('getSongRelations reads the relations from the song detail', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockRelations))
+
+  await expect(getSongRelations(mockSongId)).resolves.toEqual(mockRelations)
+
+  expect(fetchMock.mock.calls[0][0]).toBe(mockSongUrl)
+})
+
+test('updateSongRelations sends the full set of ids', async () => {
+  const fetchMock = mockFetch(jsonResponse(mockRelations))
+
+  await updateSongRelations(mockSongId, mockRelationsInput)
+
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe(mockRelationsUrl)
+  expect(init?.method).toBe('PUT')
+  expect(init?.body).toBe(JSON.stringify(mockRelationsInput))
 })
