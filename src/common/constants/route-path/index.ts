@@ -6,6 +6,7 @@ export enum RoutePath {
   SONGS = '/songs',
   SONG_CREATE = '/songs/create',
   SONG_EDIT = '/songs/:id/edit',
+  SONG_LYRICS = '/songs/:id/lyrics',
   LITERATURE = '/literature',
   POSTS = '/posts',
   TAXONOMY = '/taxonomy',

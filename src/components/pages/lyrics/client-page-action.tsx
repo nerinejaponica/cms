@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useParams } from 'react-router'
+
+import { HttpStatusCode } from '@/common/constants/http-status-code'
+import { LyricsLabel } from '@/common/constants/label/lyrics'
+import { LyricsView } from '@/common/constants/lyrics-view'
+import { ToastVariant } from '@/common/constants/toast'
+import { ApiError } from '@/common/models/api-error'
+import type { Footnote, StanzaErrors, StanzaForm } from '@/common/models/lyrics'
+import { useSession } from '@/components/atoms/session-provider/action'
+import { getSongLyrics, updateSongLyrics } from '@/data/songs/songs-api'
+import { toErrorMessage } from '@/utils/error-message'
+import { toLyricsErrors } from '@/utils/lyrics-issues'
+import { createStanzaForm, toStanzaForms, toStanzas } from '@/utils/lyrics-form'
+
+export function useLyricsClientPageAction() {
+  const { id } = useParams()
+  const songId = Number(id)
+  const { signOut } = useSession()
+  const [songTitle, setSongTitle] = useState('')
+  const [schemaVersion, setSchemaVersion] = useState(1)
+  const [stanzas, setStanzas] = useState<StanzaForm[]>([])
+  const [footnotes, setFootnotes] = useState<Footnote[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [view, setView] = useState(LyricsView.EDIT)
+  const [toast, setToast] = useState({ message: '', variant: ToastVariant.ERROR })
+
+  const [stanzaErrors, setStanzaErrors] = useState<Record<number, StanzaErrors>>({})
+  const [generalErrors, setGeneralErrors] = useState<string[]>([])
+  const formRef = useRef<HTMLFormElement>(null)
+  const focusInvalid = useRef(false)
+
+  useEffect(() => {
+    if (!focusInvalid.current) return
+
+    focusInvalid.current = false
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [stanzaErrors])
+
+  function showSaveError(error: unknown) {
+    setToast({ message: toErrorMessage(error), variant: ToastVariant.ERROR })
+    if (!(error instanceof ApiError)) return
+
+    const { byStanza, general } = toLyricsErrors(error.details, stanzas)
+    focusInvalid.current = true
+    setView(LyricsView.EDIT)
+    setStanzaErrors(byStanza)
+    setGeneralErrors(general)
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadLyrics() {
+      try {
+        const song = await getSongLyrics(songId, controller.signal)
+        setSongTitle(song.title_ja)
+        setSchemaVersion(song.lyrics.schemaVersion)
+        setStanzas(toStanzaForms(song.lyrics))
+        setFootnotes(song.footnotes)
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
+          signOut()
+          return
+        }
+
+        setLoadError(toErrorMessage(error))
+      }
+
+      setLoading(false)
+    }
+
+    void loadLyrics()
+
+    return () => controller.abort()
+  }, [songId, signOut])
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSaving(true)
+    setToast({ message: '', variant: ToastVariant.ERROR })
+    setStanzaErrors({})
+    setGeneralErrors([])
+
+    try {
+      const lyrics = { schemaVersion, stanzas: toStanzas(stanzas) }
+      await updateSongLyrics(songId, { lyrics, footnotes })
+      setToast({ message: LyricsLabel.SAVED, variant: ToastVariant.SUCCESS })
+    } catch (error) {
+      if (error instanceof ApiError && error.status === HttpStatusCode.UNAUTHORIZED) {
+        signOut()
+        return
+      }
+
+      showSaveError(error)
+    }
+
+    setSaving(false)
+  }
+
+  const onStanzaChange = (next: StanzaForm) => {
+    setStanzaErrors((current) => ({ ...current, [next.key]: { japanese: '', translation: '' } }))
+    setStanzas((current) =>
+      current.map((stanza) => {
+        if (stanza.key !== next.key) return stanza
+
+        return next
+      }),
+    )
+  }
+
+  const onStanzaRemove = (key: number) => {
+    setStanzas((current) => current.filter((stanza) => stanza.key !== key))
+  }
+
+  const onFootnotesChange = (next: Footnote[]) => {
+    setGeneralErrors([])
+    setFootnotes(next)
+  }
+
+  const onAddStanza = () => setStanzas((current) => [...current, createStanzaForm()])
+
+  const onToastClose = useCallback(() => setToast((current) => ({ ...current, message: '' })), [])
+
+  let title: string = LyricsLabel.TITLE
+  let titleLang: string | undefined
+  if (songTitle !== '') {
+    title = songTitle
+    titleLang = 'ja'
+  }
+
+  let submitLabel = LyricsLabel.SAVE
+  if (saving) submitLabel = LyricsLabel.SAVING
+
+  return {
+    title,
+    titleProps: { lang: titleLang },
+    stanzas,
+    stanzaErrors,
+    generalErrors: generalErrors.map((message) => ({ key: message, message })),
+    footnotes,
+    onFootnotesChange,
+    editTabProps: {
+      'aria-pressed': view === LyricsView.EDIT,
+      onClick: () => setView(LyricsView.EDIT),
+    },
+    previewTabProps: {
+      'aria-pressed': view === LyricsView.PREVIEW,
+      onClick: () => setView(LyricsView.PREVIEW),
+    },
+    editorProps: { hidden: view !== LyricsView.EDIT },
+    previewHidden: view !== LyricsView.PREVIEW,
+    onStanzaChange,
+    onStanzaRemove,
+    onAddStanza,
+    onSubmit,
+    saving,
+    submitLabel,
+    toast,
+    onToastClose,
+    emptyProps: { hidden: stanzas.length > 0 },
+    loadingProps: { hidden: !loading },
+    formProps: { ref: formRef, hidden: loading || loadError !== '' },
+    failedProps: {
+      hidden: loadError === '',
+      title: loadError,
+      description: LyricsLabel.LOAD_FAILED_DESCRIPTION,
+    },
+  }
+}
