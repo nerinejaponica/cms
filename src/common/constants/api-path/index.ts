@@ -11,4 +11,6 @@ export enum ApiPath {
   ARTISTS = '/artists',
   SOURCES = '/sources',
   TAGS = '/tags',
+  SETTINGS = '/settings',
+  ADMIN_SETTINGS = '/admin/settings',
 }
