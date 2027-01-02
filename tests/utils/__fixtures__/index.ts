@@ -19,3 +19,12 @@ export const mockHtmlBody = '<html>'
 export const mockBadGatewayStatusText = 'Bad Gateway'
 export const mockFetchFailedMessage = 'Failed to fetch'
 export const mockAbortedMessage = 'Aborted'
+export const mockEmptyLyrics = { schemaVersion: 1, stanzas: [] }
+export const mockUntranslatedLyrics = {
+  schemaVersion: 1,
+  stanzas: [{ lines: [{ ja: '夜', romaji: 'yoru' }], translations: [{ span: 1, text: ' ' }] }],
+}
+export const mockCompleteLyrics = {
+  schemaVersion: 1,
+  stanzas: [{ lines: [{ ja: '夜', romaji: 'yoru' }], translations: [{ span: 1, text: 'Malam' }] }],
+}
