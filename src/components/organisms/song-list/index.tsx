@@ -18,6 +18,7 @@ export type SongListProps = {
   loading: boolean
   onStatusChange: (status?: SongStatus) => void
   onDelete: (song: Song) => void
+  onToggleStatus: (song: Song) => void
 }
 
 export default function SongList({
@@ -26,8 +27,14 @@ export default function SongList({
   loading,
   onStatusChange,
   onDelete,
+  onToggleStatus,
 }: SongListProps) {
-  const { rows, skeletonRows, skeletonProps } = getSongListAction(songs, loading, onDelete)
+  const { rows, skeletonRows, skeletonProps } = getSongListAction(
+    songs,
+    loading,
+    onDelete,
+    onToggleStatus,
+  )
 
   return (
     <div className={styles.wrapper}>
@@ -73,6 +80,10 @@ export default function SongList({
                     <Icon path={IconPath.LYRICS} />
                     {LyricsLabel.TITLE}
                   </Link>
+                  <button type="button" className={styles.item} {...row.statusProps}>
+                    <Icon path={row.statusAction.iconPath} />
+                    {row.statusAction.label}
+                  </button>
                   <button type="button" className={styles.delete} {...row.deleteProps}>
                     <Icon path={IconPath.TRASH} />
                     {SongLabel.DELETE}

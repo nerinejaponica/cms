@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 
@@ -12,7 +12,17 @@ import {
   mockDeleteDraftKey,
   mockDeleteDraftName,
   mockDeletePublishedName,
+  mockDraftDetail,
+  mockDraftInput,
+  mockDraftKey,
+  mockDraftSaved,
+  mockDraftSaveKey,
   mockDraftSongsKey,
+  mockPublishedDetail,
+  mockPublishedKey,
+  mockPublishedSaveKey,
+  mockPublishName,
+  mockUnpublishName,
   mockDraftTitle,
   mockEmptySongPage,
   mockFirstSongPage,
@@ -49,6 +59,7 @@ function mockApi(songs: () => Response, extra: Record<string, () => Response> = 
     routes[`${init?.method ?? 'GET'} ${String(input)}`](),
   )
   vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
 }
 
 function renderSongs() {
@@ -255,4 +266,94 @@ test('shows the saved notice once and drops it from history', async () => {
 
   expect(await screen.findByText(SongLabel.SAVED)).toBeVisible()
   await waitFor(() => expect(screen.getByText('null')).toBeInTheDocument())
+})
+
+async function openStatusDialog(name: string, title: string) {
+  await userEvent.click(await screen.findByRole('button', { name, hidden: true }))
+  return screen.getByRole('dialog', { name: title })
+}
+
+test('publishes a draft after warning that its lyrics are empty', async () => {
+  const fetchMock = mockApi(() => jsonResponse(mockSongPage), {
+    [mockDraftKey]: () => jsonResponse(mockDraftDetail),
+    [mockDraftSaveKey]: () => jsonResponse(mockDraftSaved),
+  })
+  renderSongs()
+
+  const dialog = await openStatusDialog(mockPublishName, SongLabel.PUBLISH_TITLE)
+  expect(await within(dialog).findByText(SongLabel.LYRICS_EMPTY)).toBeVisible()
+  expect(within(dialog).getByText(SongLabel.SLUG_LOCK_NOTE)).toBeVisible()
+  await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.PUBLISH }))
+
+  expect(await screen.findByText(SongLabel.PUBLISH_DONE)).toBeVisible()
+  const draft = screen.getByText(mockDraftTitle, { selector: 'td' }).closest('tr') as HTMLElement
+  expect(within(draft).getByText(SongLabel.PUBLISHED)).toBeInTheDocument()
+  const body = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')?.[1]?.body
+  expect(JSON.parse(String(body))).toEqual(mockDraftInput)
+})
+
+test('takes a published song back to draft', async () => {
+  mockApi(() => jsonResponse(mockSongPage), {
+    [mockPublishedKey]: () => jsonResponse(mockPublishedDetail),
+    [mockPublishedSaveKey]: () => jsonResponse({ ...mockPublishedDetail, status: 'draft' }),
+  })
+  renderSongs()
+
+  const dialog = await openStatusDialog(mockUnpublishName, SongLabel.UNPUBLISH_TITLE)
+  await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.UNPUBLISH }))
+
+  expect(await screen.findByText(SongLabel.UNPUBLISH_DONE)).toBeVisible()
+  expect(findDeleteButton(mockDeletePublishedName)).not.toHaveAttribute('hidden')
+})
+
+test('keeps the status and says why when publishing fails', async () => {
+  mockApi(() => jsonResponse(mockSongPage), {
+    [mockDraftKey]: () => jsonResponse(mockDraftDetail),
+    [mockDraftSaveKey]: () =>
+      errorResponse(
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ApiErrorCode.UNKNOWN_ERROR,
+        mockServerMessage,
+      ),
+  })
+  renderSongs()
+
+  const dialog = await openStatusDialog(mockPublishName, SongLabel.PUBLISH_TITLE)
+  await within(dialog).findByText(SongLabel.LYRICS_EMPTY)
+  await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.PUBLISH }))
+
+  expect(await screen.findByText(mockServerMessage)).toBeVisible()
+  expect(screen.getByRole('button', { name: mockPublishName, hidden: true })).toBeInTheDocument()
+})
+
+test('keeps the publish dialog open when it is closed during the request', async () => {
+  mockApi(() => jsonResponse(mockSongPage), {
+    [mockPublishedKey]: () => new Response(new ReadableStream()),
+  })
+  renderSongs()
+  const dialog = await openStatusDialog(mockUnpublishName, SongLabel.UNPUBLISH_TITLE)
+  await userEvent.click(within(dialog).getByRole('button', { name: SongLabel.UNPUBLISH }))
+
+  dialog.removeAttribute('open')
+  fireEvent(dialog, new Event('close'))
+
+  expect(dialog).toHaveAttribute('open')
+})
+
+test('does not open the add form when the list cannot be loaded', async () => {
+  mockApi(() =>
+    errorResponse(
+      HttpStatusCode.INTERNAL_SERVER_ERROR,
+      ApiErrorCode.UNKNOWN_ERROR,
+      mockServerMessage,
+    ),
+  )
+  renderSongs()
+  await screen.findByRole('alert')
+  const add = screen.getByRole('link', { name: SongLabel.ADD })
+
+  await userEvent.click(add)
+
+  expect(add).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
 })

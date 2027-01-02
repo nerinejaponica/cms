@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { HttpStatusCode } from '@/common/constants/http-status-code'
@@ -26,6 +26,7 @@ export function useSongClientPageAction() {
   const [moreFailed, setMoreFailed] = useState(false)
   const moreRef = useRef<HTMLDivElement>(null)
   const [deleting, setDeleting] = useState<Song | null>(null)
+  const [toggling, setToggling] = useState<Song | null>(null)
   const moreRequest = useRef<AbortController | null>(null)
   const [notice, setNotice] = useState(() => String(location.state?.notice ?? ''))
 
@@ -120,6 +121,21 @@ export function useSongClientPageAction() {
 
   const onDeleted = (id: number) => setSongs((current) => current.filter((song) => song.id !== id))
 
+  const onStatusDialogClose = () => setToggling(null)
+
+  const onStatusChanged = (saved: Song, text: string) => {
+    setSongs((current) =>
+      current
+        .map((song) => {
+          if (song.id !== saved.id) return song
+
+          return saved
+        })
+        .filter((song) => status === undefined || song.status === status),
+    )
+    setNotice(text)
+  }
+
   const onNoticeClose = useCallback(() => setNotice(''), [])
 
   const onStatusChange = (nextStatus?: SongStatus) => {
@@ -137,6 +153,13 @@ export function useSongClientPageAction() {
     setStatus(nextStatus)
   }
 
+  const addBlocked = loading || failed
+  const onAddClick = (event: MouseEvent) => {
+    if (!addBlocked) return
+
+    event.preventDefault()
+  }
+
   let title: string = SongLabel.EMPTY
   let description = SongLabel.EMPTY_DESCRIPTION
   let titleRole: string | undefined
@@ -151,12 +174,17 @@ export function useSongClientPageAction() {
   }
 
   return {
+    addProps: { 'aria-disabled': addBlocked, onClick: onAddClick },
     songs,
     status,
     notice,
     onNoticeClose,
     listLoading: loading || loadingMore,
     onStatusChange,
+    toggling,
+    onToggleStatus: setToggling,
+    onStatusDialogClose,
+    onStatusChanged,
     deleting,
     onDelete: setDeleting,
     onDeleteClose,

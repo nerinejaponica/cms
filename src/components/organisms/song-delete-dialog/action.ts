@@ -58,10 +58,19 @@ export function useSongDeleteDialogAction(
     event.preventDefault()
   }
 
+  const onDialogClose = () => {
+    if (loading) {
+      dialogRef.current?.showModal()
+      return
+    }
+
+    onClose()
+  }
+
   const onToastClose = useCallback(() => setToast((current) => ({ ...current, message: '' })), [])
 
   return {
-    dialogProps: { ref: dialogRef, onCancel, onClose },
+    dialogProps: { ref: dialogRef, onCancel, onClose: onDialogClose },
     title: song?.title_ja,
     loading,
     onConfirm,

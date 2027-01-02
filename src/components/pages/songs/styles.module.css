@@ -45,6 +45,11 @@
   white-space: nowrap;
 }
 
+.add[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .body {
   overflow: hidden;
   border: 1px solid rgb(29 36 64 / 0.14);
