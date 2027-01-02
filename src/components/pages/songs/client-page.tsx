@@ -25,7 +25,7 @@ export default function SongClientPage() {
           <img className={styles.marker} src={marker} alt="" />
         </header>
         <div className={styles.toolbar}>
-          <Link className={styles.add} to={RoutePath.SONG_CREATE}>
+          <Link className={styles.add} to={RoutePath.SONG_CREATE} {...action.addProps}>
             {SongLabel.ADD}
           </Link>
         </div>

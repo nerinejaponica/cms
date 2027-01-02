@@ -339,3 +339,21 @@ test('keeps the publish dialog open when it is closed during the request', async
 
   expect(dialog).toHaveAttribute('open')
 })
+
+test('does not open the add form when the list cannot be loaded', async () => {
+  mockApi(() =>
+    errorResponse(
+      HttpStatusCode.INTERNAL_SERVER_ERROR,
+      ApiErrorCode.UNKNOWN_ERROR,
+      mockServerMessage,
+    ),
+  )
+  renderSongs()
+  await screen.findByRole('alert')
+  const add = screen.getByRole('link', { name: SongLabel.ADD })
+
+  await userEvent.click(add)
+
+  expect(add).toHaveAttribute('aria-disabled', 'true')
+  expect(screen.getByRole('heading', { name: SongLabel.TITLE })).toBeInTheDocument()
+})
