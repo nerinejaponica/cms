@@ -1,3 +1,15 @@
 export enum SettingsLabel {
   TITLE = 'Pengaturan',
+  SECTION_SITE = 'Teks situs',
+  TAGLINE = 'Tagline',
+  TAGLINE_HINT = 'Wajib diisi. Kalimat pendek tentang situs.',
+  TAGLINE_PLACEHOLDER = 'Lirik dan terjemahan lagu Jepang',
+  REPOST_NOTICE = 'Larangan repost',
+  REPOST_NOTICE_HINT = 'Wajib diisi. Pesan untuk pembaca yang ingin menyalin isi situs.',
+  REPOST_NOTICE_PLACEHOLDER = 'Dilarang menyalin ulang terjemahan tanpa izin.',
+  SAVE = 'Simpan',
+  SAVING = 'Menyimpan...',
+  SAVED = 'Pengaturan disimpan',
+  LOADING = 'Memuat pengaturan',
+  LOAD_FAILED_DESCRIPTION = 'Muat ulang halaman untuk mencoba lagi.',
 }
