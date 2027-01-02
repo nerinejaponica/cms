@@ -9,6 +9,7 @@ import ToastMessage from '@/components/atoms/toast'
 import EmptyState from '@/components/molecules/empty-state'
 import SongDeleteDialog from '@/components/organisms/song-delete-dialog'
 import SongList from '@/components/organisms/song-list'
+import SongStatusDialog from '@/components/organisms/song-status-dialog'
 
 import { useSongClientPageAction } from './client-page-action'
 import styles from './styles.module.css'
@@ -35,6 +36,7 @@ export default function SongClientPage() {
             loading={action.listLoading}
             onStatusChange={action.onStatusChange}
             onDelete={action.onDelete}
+            onToggleStatus={action.onToggleStatus}
           />
           <p role="status" className={styles.announcement} {...action.loadingProps}>
             {SongLabel.LOADING}
@@ -60,6 +62,11 @@ export default function SongClientPage() {
         message={action.notice}
         variant={ToastVariant.SUCCESS}
         onClose={action.onNoticeClose}
+      />
+      <SongStatusDialog
+        song={action.toggling}
+        onClose={action.onStatusDialogClose}
+        onChanged={action.onStatusChanged}
       />
       <SongDeleteDialog
         song={action.deleting}
